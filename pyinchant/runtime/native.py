@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 try:
     from pyinchant import _native
 except ImportError:
@@ -48,6 +50,39 @@ def _matrix_values(matrix, argument_name: str) -> list[list[int]]:
 
 def _matrix_fits_int64(matrix: list[list[int]]) -> bool:
     return all(_fits_int64(row) for row in matrix)
+
+
+
+def _real_values(values, argument_name: str) -> list[float]:
+    items = list(values)
+    if not items:
+        raise ValueError(f"{argument_name} requires at least one value")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in items):
+        raise TypeError(f"{argument_name} only accepts real numbers")
+    try:
+        converted = [float(value) for value in items]
+    except OverflowError as error:
+        raise OverflowError(f"{argument_name} values must fit in a finite float") from error
+    if any(not math.isfinite(value) for value in converted):
+        raise ValueError(f"{argument_name} requires finite numbers")
+    return converted
+
+
+def vector_mean(values) -> float:
+    """Return the arithmetic mean of a non-empty iterable of finite real numbers."""
+    items = _real_values(values, "vector_mean")
+    if _native is not None:
+        return _native.vector_mean(items)
+    return math.fsum(items) / len(items)
+
+
+def vector_variance(values) -> float:
+    """Return population variance using a numerically stable one-pass algorithm."""
+    items = _real_values(values, "vector_variance")
+    if _native is not None:
+        return _native.vector_variance(items)
+    mean = math.fsum(items) / len(items)
+    return math.fsum((value - mean) ** 2 for value in items) / len(items)
 
 
 def sum_ints(values) -> int:
@@ -121,6 +156,8 @@ def matrix_multiply(left, right) -> list[list[int]]:
 __all__ = [
     "native_available",
     "native_backend",
+    "vector_mean",
+    "vector_variance",
     "sum_ints",
     "dot_product",
     "matrix_add",
