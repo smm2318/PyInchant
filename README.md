@@ -1,0 +1,74 @@
+# PyInchant
+
+**Python simplicity, PyInchant power.**
+
+PyInchant is an ambitious cross-platform Python framework and runtime designed to make powerful development capabilities feel natural and simple.
+
+The project aims to extend Python with an optional `.pyi` execution format, a friendly developer experience, and integrated engines for mathematics, performance, web and app development, AI, databases, networking, security, testing, debugging, files, automation, data, plugins, monitoring, and web/data formats.
+
+> **Project status:** Early development — M0 (Project Foundation).
+
+## Design principles
+
+- **Familiar Python:** Keep everyday code close to standard Python.
+- **Simple by default:** Powerful features should have short, discoverable APIs.
+- **No mandatory imports for built-ins:** PyInchant's own runtime will expose its built-in capabilities without repetitive imports. Optional and third-party packages remain explicitly installable.
+- **Progressive loading:** Heavy engines should load only when needed.
+- **Python compatibility:** Preserve access to the Python ecosystem and avoid needless reinvention.
+- **Cross-platform:** Target Windows, Linux, and macOS.
+- **Transparent behavior:** Optimizations must preserve program behavior; conversions must report unsupported or lossy constructs.
+
+## Project decisions
+
+| Area | Decision |
+|---|---|
+| Project type | Hybrid framework + runtime |
+| Source format | Extended Python using `.pyi` |
+| Installer | CLI + GUI |
+| Package ecosystem | pip / PyPI compatibility |
+| Platforms | Windows, Linux, macOS |
+| Repository | Public |
+| Main development branch | `main` |
+
+## Planned capability areas
+
+1. Advanced Math Engine
+2. Performance Engine
+3. Universal Development Engine (websites, applications, builds, language conversion)
+4. AI Engine
+5. Database, Deploy & GitHub Engine
+6. Network Engine
+7. Security Engine
+8. Testing Engine
+9. Debug Engine
+10. UI Engine
+11. File Engine
+12. Automation Engine
+13. Data Engine
+14. Plugin Engine
+15. Logging & Monitoring Engine
+16. Web & Data Format Engine (JSON, HTML, CSS)
+
+These are design goals, not claims that the features are already implemented.
+
+## Development roadmap
+
+- **M0 — Project Foundation:** repository structure, metadata, documentation, and development standards.
+- **M1 — Installer:** cross-platform CLI and GUI installer foundations.
+- **M2 — Core & Runtime:** built-in namespace, runtime lifecycle, and Python integration.
+- **M3 — Compiler:** lexer, parser, transformer, and `.pyi` execution.
+- **M4 — Package System:** pip-compatible package workflows.
+- **M5 — Extended Python:** carefully selected language and runtime extensions.
+- **M6 — Release 1.0:** stability, documentation, installers, and release process.
+
+## Important compatibility note
+
+The `.pyi` suffix is commonly used by the Python ecosystem for type stub files. PyInchant currently keeps `.pyi` as its chosen source format, but editor, type-checker, packaging, and tooling interoperability must be tested and documented before release.
+
+## Development
+
+The initial project foundation is being established. Runtime commands and public APIs will be added incrementally and documented only when implemented.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
