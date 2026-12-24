@@ -12,7 +12,7 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 
 - **Familiar Python:** Keep everyday code close to standard Python.
 - **Simple by default:** Powerful features should have short, discoverable APIs.
-- **No mandatory imports for built-ins:** PyInchant's own runtime will expose its built-in capabilities without repetitive imports. Optional and third-party packages remain explicitly installable.
+- **No mandatory imports for built-ins:** PyInchant's own runtime exposes its built-in capabilities without repetitive imports in `.pyi` programs. Optional and third-party packages remain explicitly installable.
 - **Progressive loading:** Heavy engines should load only when needed.
 - **Hybrid implementation:** Keep APIs and orchestration in Python; use optional C/C++ extensions for measured performance-critical work.
 - **Safe fallback:** Native extensions are optional and have Python implementations as fallbacks.
@@ -30,8 +30,23 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 | Installer | CLI + GUI |
 | Package ecosystem | pip / PyPI compatibility |
 | Platforms | Windows, Linux, macOS |
+| Data format | Standard JSON + planned extended `.pjson` |
 | Repository | Public |
 | Main development branch | `main` |
+
+## Initial runtime built-ins
+
+A `.pyi` program receives PyInchant's initial runtime namespace automatically. No
+PyInchant import is required:
+
+```python
+print(sum_ints([10, 20, 30]))
+print(math.sqrt(144))
+print(native.backend())
+```
+
+The current implementation provides these initial examples only; it is not yet the
+complete built-in capability system.
 
 ## Native engine bootstrap
 
@@ -56,7 +71,7 @@ See [Native Engine Architecture](docs/NATIVE_ENGINE.md) for implementation detai
 13. Data Engine
 14. Plugin Engine
 15. Logging & Monitoring Engine
-16. Web & Data Format Engine (JSON, HTML, CSS)
+16. Web & Data Format Engine (JSON, extended .pjson, HTML, CSS)
 
 These are design goals, not claims that the features are already implemented.
 
