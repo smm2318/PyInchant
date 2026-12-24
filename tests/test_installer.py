@@ -26,14 +26,15 @@ def test_validate_source_rejects_missing_project_file(tmp_path: Path) -> None:
 
 def test_validate_source_rejects_missing_package(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\nname='sample'\n", encoding="utf-8")
-    (tmp_path / "pyinchant").mkdir()
     with pytest.raises(FileNotFoundError, match="pyinchant package"):
         core.validate_source(tmp_path)
 
 
 def test_install_from_source_invokes_active_interpreter(monkeypatch, tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\nname='sample'\n", encoding="utf-8")
-    (tmp_path / "pyinchant").mkdir()
+    package = tmp_path / "pyinchant"
+    package.mkdir()
+    (package / "__init__.py").write_text('"""Sample package."""\n', encoding="utf-8")
     captured = {}
 
     def fake_run(command):
@@ -49,7 +50,9 @@ def test_install_from_source_invokes_active_interpreter(monkeypatch, tmp_path: P
 
 def test_install_from_source_supports_user_site(monkeypatch, tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\nname='sample'\n", encoding="utf-8")
-    (tmp_path / "pyinchant").mkdir()
+    package = tmp_path / "pyinchant"
+    package.mkdir()
+    (package / "__init__.py").write_text('"""Sample package."""\n', encoding="utf-8")
     captured = []
     monkeypatch.setattr(
         core, "_run",
