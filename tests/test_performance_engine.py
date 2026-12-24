@@ -125,9 +125,9 @@ def test_native_fast_kernels_are_injected_without_import():
     from pyinchant.runtime.namespace import execute_source
 
     namespace = execute_source(
-        "sum_result = fast_sum([1e16, 1.0, -1e16])\\n"
-        "dot_result = fast_dot([1.5, 2.0], [2.0, 3.0])\\n"
-        "native_sum = native.sum_reals([1.0, 2.0, 3.0])\\n"
+        "sum_result = fast_sum([1e16, 1.0, -1e16])\n"
+        "dot_result = fast_dot([1.5, 2.0], [2.0, 3.0])\n"
+        "native_sum = native.sum_reals([1.0, 2.0, 3.0])\n"
     )
     assert namespace["sum_result"] == pytest.approx(1.0)
     assert namespace["dot_result"] == pytest.approx(9.0)
