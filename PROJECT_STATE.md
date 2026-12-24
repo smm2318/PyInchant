@@ -80,7 +80,7 @@ Last updated: 2026-12-24
 - Native arithmetic and matrix loops release the GIL after converting Python inputs to native integer buffers
 - Python-facing native API with automatic arbitrary-precision Python fallback
 - Runtime namespace injection for .pyi programs, with no PyInchant imports required in user source
-- Initial runtime built-ins: sum_ints, dot_product, vector_mean, vector_variance, matrix_add, matrix_multiply, matrix_transpose, math, native.backend(), json, and pjson
+- Initial runtime built-ins: sum_ints, dot_product, vector_mean, vector_variance, matrix_determinant, matrix_add, matrix_multiply, matrix_transpose, math, native.backend(), json, and pjson
 - PJSON v1 envelope, parser, serializer, and limited schema validator
 - PJSON v1 format documentation and tests
 - Native engine architecture documentation
@@ -125,3 +125,13 @@ Last updated: 2026-12-24
 - Both operations are injected into .pyi globals without imports.
 - Added tests for ordinary values, generators, empty input, non-finite values, and import-free execution.
 - These are foundational statistics operations, not a claim that the full Advanced Math engine is complete.
+
+
+## Advanced Math increment — exact matrix determinant
+
+- Added `matrix_determinant(matrix)` to the public import-free .pyi runtime namespace.
+- C++17 implementation uses fraction-free Bareiss elimination and checks intermediate int64 arithmetic.
+- Python fallback uses the same exact elimination strategy with arbitrary-precision integers.
+- Supports row swaps, singular matrices, and square matrices of integer values.
+- Added tests for 1x1, 2x2, 3x3, singular matrices, row swaps, non-square input, large integers, and import-free execution.
+- Corrected literal escaped newline artifacts in the native engine documentation.
