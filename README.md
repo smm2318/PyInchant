@@ -126,3 +126,16 @@ The project is in early development. Runtime commands and public APIs will be ad
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Installer preview
+
+PyInchant now includes a custom purple desktop installer and a CLI installer.
+Run the GUI from a source checkout:
+
+```bash
+python -m pyinchant.installer gui
+```
+
+The installer can install from the selected local checkout, inspect the active
+Python installation, and uninstall PyInchant. See
+[Installer Guide](pyinchant/installer/README.md) for CLI usage and limitations.
