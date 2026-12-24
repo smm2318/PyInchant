@@ -3,6 +3,7 @@ import pytest
 from pyinchant.runtime import mathx
 
 def test_number_theory():
+    assert mathx.gcd(48,18)==6
     assert mathx.gcd_many([18,30,42])==6
     assert mathx.lcm_many([4,6,10])==60
     assert mathx.factorial(6)==720
