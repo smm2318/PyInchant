@@ -173,5 +173,8 @@ Last updated: 2026-12-24
 - Injected the full Performance Engine public API into `.pyi` globals with no imports.
 - Exposed the same APIs through the single standard-Python import: `import pyinchant`.
 - Added tests, a complete usage guide, and `examples/performance.pyi`.
-- No C++ kernel was added in this phase: profiling and orchestration are Python-level capabilities, while existing native kernels remain the measured low-level acceleration layer. Future C++ optimization must be benchmark-driven.
+- Added C++17 compensated real-number summation and real-vector dot-product kernels. Both release the GIL after Python input conversion and use Neumaier compensation for improved cancellation behavior.
+- Added Python wrappers that validate finite real inputs, use the optional native kernels, and fall back to `math.fsum` when the extension is unavailable or a native result overflows.
+- Exposed `fast_sum` and `fast_dot` through both `.pyi` built-ins and the one-import API; the `pyinchant.native` facade also exposes the underlying operations.
+- C++ speed claims remain unverified until cross-platform CI and representative benchmarks complete.
 - CI has not yet been confirmed for this increment.
