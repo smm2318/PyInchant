@@ -11,6 +11,8 @@ print("Median:", report["median_seconds"])
 print("Calls per second:", report["calls_per_second"])
 
 print("Compensated sum:", fast_sum([1e16, 1.0, -1e16]))
+print("Native backend:", native.backend())
+print("Native sum:", native.sum_reals([1.0, 2.0, 3.0]))
 print("Fast dot:", fast_dot([1.5, 2.0], [2.0, 3.0]))
 
 @memoize(maxsize=128)
