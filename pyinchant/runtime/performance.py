@@ -189,6 +189,7 @@ def profile(
         })
     key = "cumulative_seconds" if sort in {"cumulative", "cumtime"} else "total_seconds"
     entries.sort(key=lambda item: item[key], reverse=True)
+    stats.print_stats(top)
     return {
         "result": result,
         "total_calls": stats.total_calls,
