@@ -13,6 +13,8 @@ from pyinchant.runtime.native import (
     native_available,
     native_backend,
     sum_ints,
+    vector_mean,
+    vector_variance,
 )
 from pyinchant.runtime.namespace import build_namespace, execute_source
 
@@ -27,4 +29,6 @@ __all__ = [
     "native_backend",
     "pjson",
     "sum_ints",
+    "vector_mean",
+    "vector_variance",
 ]
