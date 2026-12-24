@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from pyinchant.runtime import pjson as pjson_module
+from pyinchant.runtime import mathx as mathx_module
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
