@@ -33,6 +33,23 @@ def _fits_int64(values: list[int]) -> bool:
     return all(_INT64_MIN <= value <= _INT64_MAX for value in values)
 
 
+def _matrix_values(matrix, argument_name: str) -> list[list[int]]:
+    rows = [list(row) for row in matrix]
+    if not rows or not rows[0]:
+        raise ValueError(f"{argument_name} must be a non-empty matrix")
+    columns = len(rows[0])
+    if any(len(row) != columns for row in rows):
+        raise ValueError(f"{argument_name} must be rectangular")
+    for row in rows:
+        if any(not isinstance(value, int) for value in row):
+            raise TypeError(f"{argument_name} only accepts integers")
+    return rows
+
+
+def _matrix_fits_int64(matrix: list[list[int]]) -> bool:
+    return all(_fits_int64(row) for row in matrix)
+
+
 def sum_ints(values) -> int:
     """Sum integers, using C++ when available and Python otherwise."""
     items = _integer_values(values, "sum_ints")
@@ -48,17 +65,57 @@ def dot_product(left, right) -> int:
     """Return the integer dot product, preserving Python's big-int semantics."""
     left_values = _integer_values(left, "dot_product")
     right_values = _integer_values(right, "dot_product")
-
     if len(left_values) != len(right_values):
         raise ValueError("dot_product inputs must have equal lengths")
-
     if _native is not None and _fits_int64(left_values) and _fits_int64(right_values):
         try:
             return _native.dot_product(left_values, right_values)
         except OverflowError:
             pass
-
     return sum(a * b for a, b in zip(left_values, right_values))
+
+
+def matrix_add(left, right) -> list[list[int]]:
+    """Add equal-shaped integer matrices."""
+    left_values = _matrix_values(left, "left matrix")
+    right_values = _matrix_values(right, "right matrix")
+    if len(left_values) != len(right_values) or len(left_values[0]) != len(right_values[0]):
+        raise ValueError("matrix_add requires matrices with identical shapes")
+    if _native is not None and _matrix_fits_int64(left_values) and _matrix_fits_int64(right_values):
+        try:
+            return _native.matrix_add(left_values, right_values)
+        except OverflowError:
+            pass
+    return [
+        [a + b for a, b in zip(left_row, right_row)]
+        for left_row, right_row in zip(left_values, right_values)
+    ]
+
+
+def matrix_transpose(matrix) -> list[list[int]]:
+    """Return the transpose of a non-empty integer matrix."""
+    values = _matrix_values(matrix, "matrix")
+    if _native is not None and _matrix_fits_int64(values):
+        return _native.matrix_transpose(values)
+    return [list(column) for column in zip(*values)]
+
+
+def matrix_multiply(left, right) -> list[list[int]]:
+    """Multiply compatible integer matrices."""
+    left_values = _matrix_values(left, "left matrix")
+    right_values = _matrix_values(right, "right matrix")
+    if len(left_values[0]) != len(right_values):
+        raise ValueError("matrix_multiply requires left columns to equal right rows")
+    if _native is not None and _matrix_fits_int64(left_values) and _matrix_fits_int64(right_values):
+        try:
+            return _native.matrix_multiply(left_values, right_values)
+        except OverflowError:
+            pass
+    columns = list(zip(*right_values))
+    return [
+        [sum(a * b for a, b in zip(row, column)) for column in columns]
+        for row in left_values
+    ]
 
 
 __all__ = [
@@ -66,4 +123,7 @@ __all__ = [
     "native_backend",
     "sum_ints",
     "dot_product",
+    "matrix_add",
+    "matrix_multiply",
+    "matrix_transpose",
 ]
