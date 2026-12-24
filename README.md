@@ -12,7 +12,7 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 
 - **Familiar Python:** Keep everyday code close to standard Python.
 - **Simple by default:** Powerful features should have short, discoverable APIs.
-- **No mandatory imports for built-ins:** PyInchant's own runtime exposes its built-in capabilities without repetitive imports in `.pyi` programs. Optional and third-party packages remain explicitly installable.
+- **No mandatory imports for built-ins:** PyInchant's own runtime exposes its built-in capabilities without repetitive imports in `.pyi` programs. Standard `.py` programs need only one `import pyinchant` statement to access the public API.
 - **Progressive loading:** Heavy engines should load only when needed.
 - **Hybrid implementation:** Keep APIs and orchestration in Python; use optional C/C++ extensions for measured performance-critical work.
 - **Safe fallback:** Native extensions are optional and have Python implementations as fallbacks.
@@ -33,6 +33,27 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 | Data format | Standard JSON + extended `.pjson` |
 | Repository | Public |
 | Main development branch | `main` |
+
+## Using PyInchant from ordinary Python
+
+If you prefer regular `.py` files instead of `.pyi`, PyInchant has a one-import public API. Write exactly one import, then access its capabilities through the `pyinchant` namespace:
+
+```python
+import pyinchant
+
+print(pyinchant.gcd(84, 30))
+print(pyinchant.mean([12, 14, 16, 18]))
+print(pyinchant.math.sqrt(144))
+
+record = pyinchant.pjson.dumps({"name": "Example"})
+print(pyinchant.pjson.loads(record)["$data"])
+
+print(pyinchant.native.backend())
+```
+
+The same single import exposes standard `json` as `pyinchant.json`, the standard `math` module as `pyinchant.math`, PyInchant's extended math toolkit as `pyinchant.mathx`, and the native facade as `pyinchant.native`. Native implementation details stay behind that facade.
+
+You do not need separate imports such as `from pyinchant.runtime...` or imports for individual PyInchant engines.
 
 ## Initial runtime built-ins
 
@@ -103,7 +124,6 @@ ordinary JSON. See [PJSON v1 specification](docs/PJSON_V1.md).
 ## Native engine bootstrap
 
 The optional native module is written in C++17 and connects through the CPython C API. It currently provides checked integer summation, vector dot products, GCD, primality testing, mean and variance, and integer matrix determinant, addition, multiplication, and transpose. Native arithmetic loops release the GIL, while the Python facade preserves arbitrary-precision integer behavior through fallbacks. See [Native Engine Architecture](docs/NATIVE_ENGINE.md).
-
 
 ## Planned capability areas
 
