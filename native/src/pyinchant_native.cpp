@@ -7,26 +7,20 @@
 
 namespace {
 
-bool read_int64_sequence(PyObject* object, std::vector<std::int64_t>& values) {
-    PyObject* sequence = PySequence_Fast(
-        object,
-        "expected an iterable of integers"
-    );
-    if (sequence == nullptr) {
-        return false;
-    }
+using Matrix = std::vector<std::vector<std::int64_t>>;
 
+bool read_int64_sequence(PyObject* object, std::vector<std::int64_t>& values) {
+    PyObject* sequence = PySequence_Fast(object, "expected an iterable of integers");
+    if (sequence == nullptr) return false;
     const Py_ssize_t size = PySequence_Fast_GET_SIZE(sequence);
     PyObject** items = PySequence_Fast_ITEMS(sequence);
     values.reserve(static_cast<std::size_t>(size));
-
     for (Py_ssize_t index = 0; index < size; ++index) {
         if (!PyLong_Check(items[index])) {
             Py_DECREF(sequence);
             PyErr_SetString(PyExc_TypeError, "native numeric operations only accept integers");
             return false;
         }
-
         const long long value = PyLong_AsLongLong(items[index]);
         if (PyErr_Occurred()) {
             Py_DECREF(sequence);
@@ -34,19 +28,50 @@ bool read_int64_sequence(PyObject* object, std::vector<std::int64_t>& values) {
         }
         values.push_back(static_cast<std::int64_t>(value));
     }
-
     Py_DECREF(sequence);
+    return true;
+}
+
+bool read_matrix(PyObject* object, Matrix& matrix, const char* name) {
+    PyObject* rows = PySequence_Fast(object, "expected a matrix (iterable of rows)");
+    if (rows == nullptr) return false;
+    const Py_ssize_t row_count = PySequence_Fast_GET_SIZE(rows);
+    if (row_count == 0) {
+        Py_DECREF(rows);
+        PyErr_Format(PyExc_ValueError, "%s must not be empty", name);
+        return false;
+    }
+    PyObject** row_items = PySequence_Fast_ITEMS(rows);
+    Py_ssize_t expected_columns = -1;
+    matrix.reserve(static_cast<std::size_t>(row_count));
+    for (Py_ssize_t row_index = 0; row_index < row_count; ++row_index) {
+        std::vector<std::int64_t> row;
+        if (!read_int64_sequence(row_items[row_index], row)) {
+            Py_DECREF(rows);
+            return false;
+        }
+        if (row.empty()) {
+            Py_DECREF(rows);
+            PyErr_Format(PyExc_ValueError, "%s rows must not be empty", name);
+            return false;
+        }
+        if (expected_columns < 0) expected_columns = static_cast<Py_ssize_t>(row.size());
+        if (static_cast<Py_ssize_t>(row.size()) != expected_columns) {
+            Py_DECREF(rows);
+            PyErr_Format(PyExc_ValueError, "%s must be rectangular", name);
+            return false;
+        }
+        matrix.push_back(std::move(row));
+    }
+    Py_DECREF(rows);
     return true;
 }
 
 bool checked_add(std::int64_t left, std::int64_t right, std::int64_t& result) {
     const auto maximum = std::numeric_limits<std::int64_t>::max();
     const auto minimum = std::numeric_limits<std::int64_t>::min();
-
     if ((right > 0 && left > maximum - right) ||
-        (right < 0 && left < minimum - right)) {
-        return false;
-    }
+        (right < 0 && left < minimum - right)) return false;
     result = left + right;
     return true;
 }
@@ -54,120 +79,154 @@ bool checked_add(std::int64_t left, std::int64_t right, std::int64_t& result) {
 bool checked_multiply(std::int64_t left, std::int64_t right, std::int64_t& result) {
     const auto maximum = std::numeric_limits<std::int64_t>::max();
     const auto minimum = std::numeric_limits<std::int64_t>::min();
-
-    if (left == 0 || right == 0) {
-        result = 0;
-        return true;
-    }
-    if ((left == -1 && right == minimum) ||
-        (right == -1 && left == minimum)) {
-        return false;
-    }
+    if (left == 0 || right == 0) { result = 0; return true; }
+    if ((left == -1 && right == minimum) || (right == -1 && left == minimum)) return false;
     if (left > 0) {
         if ((right > 0 && left > maximum / right) ||
-            (right < 0 && right < minimum / left)) {
-            return false;
-        }
+            (right < 0 && right < minimum / left)) return false;
     } else {
         if ((right > 0 && left < minimum / right) ||
-            (right < 0 && left < maximum / right)) {
-            return false;
-        }
+            (right < 0 && left < maximum / right)) return false;
     }
     result = left * right;
     return true;
 }
 
+PyObject* matrix_to_python(const Matrix& matrix) {
+    PyObject* outer = PyList_New(static_cast<Py_ssize_t>(matrix.size()));
+    if (outer == nullptr) return nullptr;
+    for (std::size_t row = 0; row < matrix.size(); ++row) {
+        PyObject* inner = PyList_New(static_cast<Py_ssize_t>(matrix[row].size()));
+        if (inner == nullptr) { Py_DECREF(outer); return nullptr; }
+        for (std::size_t column = 0; column < matrix[row].size(); ++column) {
+            PyObject* value = PyLong_FromLongLong(static_cast<long long>(matrix[row][column]));
+            if (value == nullptr) { Py_DECREF(inner); Py_DECREF(outer); return nullptr; }
+            PyList_SET_ITEM(inner, static_cast<Py_ssize_t>(column), value);
+        }
+        PyList_SET_ITEM(outer, static_cast<Py_ssize_t>(row), inner);
+    }
+    return outer;
+}
+
 PyObject* native_sum_ints(PyObject*, PyObject* args) {
     PyObject* input = nullptr;
-    if (!PyArg_ParseTuple(args, "O:sum_ints", &input)) {
-        return nullptr;
-    }
-
+    if (!PyArg_ParseTuple(args, "O:sum_ints", &input)) return nullptr;
     std::vector<std::int64_t> values;
-    if (!read_int64_sequence(input, values)) {
-        return nullptr;
-    }
-
+    if (!read_int64_sequence(input, values)) return nullptr;
     std::int64_t total = 0;
     bool overflow = false;
     Py_BEGIN_ALLOW_THREADS
     for (const auto value : values) {
         std::int64_t next = 0;
-        if (!checked_add(total, value, next)) {
-            overflow = true;
-            break;
-        }
+        if (!checked_add(total, value, next)) { overflow = true; break; }
         total = next;
     }
     Py_END_ALLOW_THREADS
-
-    if (overflow) {
-        PyErr_SetString(PyExc_OverflowError, "native integer sum exceeds int64 range");
-        return nullptr;
-    }
+    if (overflow) { PyErr_SetString(PyExc_OverflowError, "native integer sum exceeds int64 range"); return nullptr; }
     return PyLong_FromLongLong(static_cast<long long>(total));
 }
 
 PyObject* native_dot_product(PyObject*, PyObject* args) {
-    PyObject* left_input = nullptr;
-    PyObject* right_input = nullptr;
-    if (!PyArg_ParseTuple(args, "OO:dot_product", &left_input, &right_input)) {
-        return nullptr;
-    }
-
-    std::vector<std::int64_t> left;
-    std::vector<std::int64_t> right;
-    if (!read_int64_sequence(left_input, left) ||
-        !read_int64_sequence(right_input, right)) {
-        return nullptr;
-    }
-
+    PyObject *left_input = nullptr, *right_input = nullptr;
+    if (!PyArg_ParseTuple(args, "OO:dot_product", &left_input, &right_input)) return nullptr;
+    std::vector<std::int64_t> left, right;
+    if (!read_int64_sequence(left_input, left) || !read_int64_sequence(right_input, right)) return nullptr;
     if (left.size() != right.size()) {
         PyErr_SetString(PyExc_ValueError, "dot_product inputs must have equal lengths");
         return nullptr;
     }
-
     std::int64_t total = 0;
     bool overflow = false;
     Py_BEGIN_ALLOW_THREADS
     for (std::size_t index = 0; index < left.size(); ++index) {
-        std::int64_t product = 0;
-        std::int64_t next = 0;
+        std::int64_t product = 0, next = 0;
         if (!checked_multiply(left[index], right[index], product) ||
-            !checked_add(total, product, next)) {
-            overflow = true;
-            break;
-        }
+            !checked_add(total, product, next)) { overflow = true; break; }
         total = next;
     }
     Py_END_ALLOW_THREADS
-
-    if (overflow) {
-        PyErr_SetString(PyExc_OverflowError, "native dot product exceeds int64 range");
-        return nullptr;
-    }
+    if (overflow) { PyErr_SetString(PyExc_OverflowError, "native dot product exceeds int64 range"); return nullptr; }
     return PyLong_FromLongLong(static_cast<long long>(total));
 }
 
+PyObject* native_matrix_add(PyObject*, PyObject* args) {
+    PyObject *left_input = nullptr, *right_input = nullptr;
+    if (!PyArg_ParseTuple(args, "OO:matrix_add", &left_input, &right_input)) return nullptr;
+    Matrix left, right;
+    if (!read_matrix(left_input, left, "left matrix") ||
+        !read_matrix(right_input, right, "right matrix")) return nullptr;
+    if (left.size() != right.size() || left[0].size() != right[0].size()) {
+        PyErr_SetString(PyExc_ValueError, "matrix_add requires matrices with identical shapes");
+        return nullptr;
+    }
+    Matrix result(left.size(), std::vector<std::int64_t>(left[0].size()));
+    bool overflow = false;
+    Py_BEGIN_ALLOW_THREADS
+    for (std::size_t r = 0; r < left.size() && !overflow; ++r)
+        for (std::size_t c = 0; c < left[r].size(); ++c)
+            if (!checked_add(left[r][c], right[r][c], result[r][c])) { overflow = true; break; }
+    Py_END_ALLOW_THREADS
+    if (overflow) { PyErr_SetString(PyExc_OverflowError, "matrix_add exceeds int64 range"); return nullptr; }
+    return matrix_to_python(result);
+}
+
+PyObject* native_matrix_transpose(PyObject*, PyObject* args) {
+    PyObject* input = nullptr;
+    if (!PyArg_ParseTuple(args, "O:matrix_transpose", &input)) return nullptr;
+    Matrix source;
+    if (!read_matrix(input, source, "matrix")) return nullptr;
+    Matrix result(source[0].size(), std::vector<std::int64_t>(source.size()));
+    Py_BEGIN_ALLOW_THREADS
+    for (std::size_t r = 0; r < source.size(); ++r)
+        for (std::size_t c = 0; c < source[r].size(); ++c) result[c][r] = source[r][c];
+    Py_END_ALLOW_THREADS
+    return matrix_to_python(result);
+}
+
+PyObject* native_matrix_multiply(PyObject*, PyObject* args) {
+    PyObject *left_input = nullptr, *right_input = nullptr;
+    if (!PyArg_ParseTuple(args, "OO:matrix_multiply", &left_input, &right_input)) return nullptr;
+    Matrix left, right;
+    if (!read_matrix(left_input, left, "left matrix") ||
+        !read_matrix(right_input, right, "right matrix")) return nullptr;
+    if (left[0].size() != right.size()) {
+        PyErr_SetString(PyExc_ValueError, "matrix_multiply requires left columns to equal right rows");
+        return nullptr;
+    }
+    Matrix result(left.size(), std::vector<std::int64_t>(right[0].size(), 0));
+    bool overflow = false;
+    Py_BEGIN_ALLOW_THREADS
+    for (std::size_t r = 0; r < left.size() && !overflow; ++r) {
+        for (std::size_t c = 0; c < right[0].size() && !overflow; ++c) {
+            std::int64_t total = 0;
+            for (std::size_t k = 0; k < right.size(); ++k) {
+                std::int64_t product = 0, next = 0;
+                if (!checked_multiply(left[r][k], right[k][c], product) ||
+                    !checked_add(total, product, next)) { overflow = true; break; }
+                total = next;
+            }
+            result[r][c] = total;
+        }
+    }
+    Py_END_ALLOW_THREADS
+    if (overflow) { PyErr_SetString(PyExc_OverflowError, "matrix_multiply exceeds int64 range"); return nullptr; }
+    return matrix_to_python(result);
+}
+
 PyMethodDef methods[] = {
-    {"sum_ints", native_sum_ints, METH_VARARGS,
-     "Sum an iterable of integers using the native C++ engine."},
-    {"dot_product", native_dot_product, METH_VARARGS,
-     "Compute the integer dot product of two equal-length iterables."},
+    {"sum_ints", native_sum_ints, METH_VARARGS, "Sum integers using the native C++ engine."},
+    {"dot_product", native_dot_product, METH_VARARGS, "Compute an integer vector dot product."},
+    {"matrix_add", native_matrix_add, METH_VARARGS, "Add two integer matrices."},
+    {"matrix_multiply", native_matrix_multiply, METH_VARARGS, "Multiply two integer matrices."},
+    {"matrix_transpose", native_matrix_transpose, METH_VARARGS, "Transpose an integer matrix."},
     {nullptr, nullptr, 0, nullptr},
 };
 
 PyModuleDef module = {
-    PyModuleDef_HEAD_INIT,
-    "_native",
-    "Optional C++ acceleration module for PyInchant.",
-    -1,
-    methods,
+    PyModuleDef_HEAD_INIT, "_native",
+    "Optional C++ acceleration module for PyInchant.", -1, methods,
 };
 
 }  // namespace
 
-PyMODINIT_FUNC PyInit__native() {
-    return PyModule_Create(&module);
-}
+PyMODINIT_FUNC PyInit__native() { return PyModule_Create(&module); }
