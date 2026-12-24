@@ -98,6 +98,31 @@ def _real_values(values, argument_name: str) -> list[float]:
     return converted
 
 
+def sum_reals(values) -> float:
+    """Sum finite real values using C++ when available and math.fsum otherwise."""
+    items = _real_values(values, "sum_reals")
+    if _native is not None:
+        try:
+            return _native.sum_reals(items)
+        except OverflowError:
+            pass
+    return math.fsum(items)
+
+
+def dot_product_reals(left, right) -> float:
+    """Compute a finite real-vector dot product with a native compensated path."""
+    left_values = _real_values(left, "dot_product_reals")
+    right_values = _real_values(right, "dot_product_reals")
+    if len(left_values) != len(right_values):
+        raise ValueError("dot_product_reals inputs must have equal lengths")
+    if _native is not None:
+        try:
+            return _native.dot_product_reals(left_values, right_values)
+        except OverflowError:
+            pass
+    return math.fsum(a * b for a, b in zip(left_values, right_values))
+
+
 def vector_mean(values) -> float:
     """Return the arithmetic mean of a non-empty iterable of finite real numbers."""
     items = _real_values(values, "vector_mean")
@@ -230,6 +255,8 @@ __all__ = [
     "is_prime_fast",
     "native_available",
     "native_backend",
+    "sum_reals",
+    "dot_product_reals",
     "vector_mean",
     "vector_variance",
     "sum_ints",
