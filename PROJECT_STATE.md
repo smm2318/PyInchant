@@ -178,3 +178,11 @@ Last updated: 2026-12-24
 - Exposed `fast_sum` and `fast_dot` through both `.pyi` built-ins and the one-import API; the `pyinchant.native` facade also exposes the underlying operations.
 - C++ speed claims remain unverified until cross-platform CI and representative benchmarks complete.
 - CI has not yet been confirmed for this increment.
+
+
+## Test-suite repair — 2026-12-24
+
+- Fixed import-free runtime regression tests that accidentally embedded literal backslash-n sequences instead of actual line breaks in source strings.
+- Tightened installer source validation: a checkout must contain both the `pyinchant/` directory and its `__init__.py`, not merely an empty directory.
+- Updated installer tests to distinguish an invalid empty package directory from a valid minimal package.
+- These changes address the five failures reported by the Windows Python 3.14.8 run (four test-source/namespace execution failures and one installer validation failure). The test suite and native compilation still require a fresh CI run before being marked green.
