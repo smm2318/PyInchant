@@ -41,6 +41,7 @@ PyInchant import is required:
 
 ```python
 print(sum_ints([10, 20, 30]))
+print(dot_product([1, 2, 3], [4, 5, 6]))
 print(math.sqrt(144))
 print(native.backend())
 ```
@@ -77,7 +78,7 @@ ordinary JSON. See [PJSON v1 specification](docs/PJSON_V1.md).
 
 ## Native engine bootstrap
 
-The first optional native module is written in C++17 and connects through the CPython C API. Its Python-facing interface remains available when the extension cannot be compiled.
+The optional native module is written in C++17 and connects through the CPython C API. It currently provides checked integer summation and vector dot products, releases the GIL during native arithmetic, and falls back to Python's arbitrary-precision integers when needed.
 
 See [Native Engine Architecture](docs/NATIVE_ENGINE.md) for implementation details and current limitations.
 
