@@ -4,7 +4,11 @@ import math as _m
 from collections import Counter
 from statistics import median as _median
 from itertools import combinations as _comb, permutations as _perm
-from pyinchant.runtime.native import gcd_ints as _native_gcd, is_prime_fast as _native_is_prime
+from pyinchant.runtime.native import (
+    gcd_ints as _native_gcd,
+    is_prime_fast as _native_is_prime,
+    matrix_determinant as _native_matrix_determinant,
+)
 
 PI, TAU, E, PHI, INF, NAN = _m.pi, _m.tau, _m.e, (1+5**0.5)/2, _m.inf, _m.nan
 
@@ -183,9 +187,17 @@ def matrix_multiply(a,b):
     x,y=_mat(a,"left"),_mat(b,"right")
     if len(x[0])!=len(y):raise ValueError("matrix dimensions incompatible")
     cols=list(zip(*y))
+    integer_inputs = all(isinstance(value, int) and not isinstance(value, bool) for row in x + y for value in row)
+    if integer_inputs:
+        return [[sum(i*j for i,j in zip(r,c)) for c in cols] for r in x]
     return [[_m.fsum(i*j for i,j in zip(r,c)) for c in cols] for r in x]
 def matrix_determinant(a):
-    w=[list(map(float,r)) for r in _mat(a)];n=len(w)
+    values = _mat(a)
+    n = len(values)
+    if len(values[0]) != n: raise ValueError("determinant requires square matrix")
+    if all(isinstance(value, int) and not isinstance(value, bool) for row in values for value in row):
+        return _native_matrix_determinant(values)
+    w=[list(map(float,r)) for r in values];n=len(w)
     if len(w[0])!=n:raise ValueError("determinant requires square matrix")
     sign=1;det=1.0
     for c in range(n):
