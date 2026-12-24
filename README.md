@@ -67,6 +67,27 @@ print(json.dumps({"ready": True}))
 
 These are initial runtime foundations, not the complete built-in capability system.
 
+## Advanced Math Engine
+
+The first broad mathematics toolkit is available through the automatic `mathx`
+namespace and direct no-import functions in `.pyi` programs. It includes
+arithmetic, number theory, combinatorics, statistics, vector and matrix
+operations, algebra, numerical methods, geometry, trigonometry, logarithms,
+and common mathematical constants. The C++17 extension accelerates integer
+GCD and int64 primality checks; Python fallbacks preserve support for larger
+integers. See [Advanced Math documentation](docs/ADVANCED_MATH.md) for the
+implemented API and numerical limitations.
+
+```python
+print(gcd(84, 30))
+print(primes_up_to(30))
+print(mean([12, 14, 16, 18]))
+print(matrix_inverse([[4, 7], [2, 6]]))
+print(quadratic_roots(1, -3, 2))
+print(integrate_simpson(sin, 0, PI))
+print(circle_area(5))
+```
+
 ## PJSON v1
 
 PJSON is a JSON-based document format with a fixed top-level envelope:
@@ -81,7 +102,7 @@ ordinary JSON. See [PJSON v1 specification](docs/PJSON_V1.md).
 
 ## Native engine bootstrap
 
-The optional native module is written in C++17 and connects through the CPython C API. It currently provides checked integer summation, vector dot products, and matrix addition, multiplication, and transpose. Native arithmetic loops release the GIL, while the Python facade preserves arbitrary-precision integer behavior through fallbacks. See [Native Engine Architecture](docs/NATIVE_ENGINE.md).
+The optional native module is written in C++17 and connects through the CPython C API. It currently provides checked integer summation, vector dot products, GCD, primality testing, mean and variance, and integer matrix determinant, addition, multiplication, and transpose. Native arithmetic loops release the GIL, while the Python facade preserves arbitrary-precision integer behavior through fallbacks. See [Native Engine Architecture](docs/NATIVE_ENGINE.md).
 
 
 ## Planned capability areas
