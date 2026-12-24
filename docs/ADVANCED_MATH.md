@@ -5,7 +5,7 @@ Use mathx for grouped access or call the public functions directly.
 
 ## Included domains
 
-- Arithmetic: gcd/lcm, factorial, Fibonacci, integer parity, sign, ceiling division, clamp and interpolation.
+- Native C++17 fast paths: integer GCD and int64 primality testing (with arbitrary-precision Python fallback).\n- Arithmetic: gcd/lcm, factorial, Fibonacci, integer parity, sign, ceiling division, clamp and interpolation.
 - Number theory: primality, prime sieve, prime factors, divisors, perfect numbers.
 - Combinatorics: combinations and permutations (counts and generated values).
 - Statistics: total, mean, median, mode(s), population/sample variance and standard deviation, percentile, covariance, correlation and normalization.
