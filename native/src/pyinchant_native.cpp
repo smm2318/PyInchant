@@ -143,6 +143,58 @@ bool read_real_sequence(PyObject* object, std::vector<double>& values) {
     return true;
 }
 
+PyObject* native_sum_reals(PyObject*, PyObject* args) {
+    PyObject* input = nullptr;
+    if (!PyArg_ParseTuple(args, "O:sum_reals", &input)) return nullptr;
+    std::vector<double> values;
+    if (!read_real_sequence(input, values)) return nullptr;
+    double total = 0.0;
+    double compensation = 0.0;
+    Py_BEGIN_ALLOW_THREADS
+    // Kahan compensated summation reduces loss of low-order bits.
+    for (const double value : values) {
+        const double adjusted = value - compensation;
+        const double next = total + adjusted;
+        compensation = (next - total) - adjusted;
+        total = next;
+    }
+    Py_END_ALLOW_THREADS
+    if (!std::isfinite(total)) {
+        PyErr_SetString(PyExc_OverflowError, "sum_reals result is outside the finite float range");
+        return nullptr;
+    }
+    return PyFloat_FromDouble(total);
+}
+
+PyObject* native_dot_product_reals(PyObject*, PyObject* args) {
+    PyObject *left_input = nullptr, *right_input = nullptr;
+    if (!PyArg_ParseTuple(args, "OO:dot_product_reals", &left_input, &right_input)) return nullptr;
+    std::vector<double> left, right;
+    if (!read_real_sequence(left_input, left) || !read_real_sequence(right_input, right)) return nullptr;
+    if (left.size() != right.size()) {
+        PyErr_SetString(PyExc_ValueError, "dot_product_reals inputs must have equal lengths");
+        return nullptr;
+    }
+    double total = 0.0;
+    double compensation = 0.0;
+    bool overflow = false;
+    Py_BEGIN_ALLOW_THREADS
+    for (std::size_t index = 0; index < left.size(); ++index) {
+        const double product = left[index] * right[index];
+        if (!std::isfinite(product)) { overflow = true; break; }
+        const double adjusted = product - compensation;
+        const double next = total + adjusted;
+        compensation = (next - total) - adjusted;
+        total = next;
+    }
+    Py_END_ALLOW_THREADS
+    if (overflow || !std::isfinite(total)) {
+        PyErr_SetString(PyExc_OverflowError, "dot_product_reals result is outside the finite float range");
+        return nullptr;
+    }
+    return PyFloat_FromDouble(total);
+}
+
 PyObject* native_vector_mean(PyObject*, PyObject* args) {
     PyObject* input = nullptr;
     if (!PyArg_ParseTuple(args, "O:vector_mean", &input)) return nullptr;
@@ -413,6 +465,8 @@ PyObject* native_is_prime(PyObject*, PyObject* args) {
 PyMethodDef methods[] = {
     {"gcd_ints", native_gcd_ints, METH_VARARGS, "Compute the greatest common divisor of two int64 values."},
     {"is_prime", native_is_prime, METH_VARARGS, "Test primality for a signed int64 value."},
+    {"sum_reals", native_sum_reals, METH_VARARGS, "Sum finite real values using compensated C++ arithmetic."},
+    {"dot_product_reals", native_dot_product_reals, METH_VARARGS, "Compute a compensated real-vector dot product."},
     {"vector_mean", native_vector_mean, METH_VARARGS, "Compute the arithmetic mean of real values."},
     {"vector_variance", native_vector_variance, METH_VARARGS, "Compute population variance using Welford’s algorithm."},
     {"sum_ints", native_sum_ints, METH_VARARGS, "Sum integers using the native C++ engine."},
