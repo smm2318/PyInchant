@@ -123,7 +123,7 @@ ordinary JSON. See [PJSON v1 specification](docs/PJSON_V1.md).
 
 ## Performance Engine v1
 
-The first Performance Engine release adds high-resolution timers, repeatable benchmarks, callable profiling, bounded LRU memoization, cache inspection and clearing, iterable chunking, thread-based mapping for I/O-bound tasks, process-based mapping for CPU-bound Python tasks, and benchmark comparison. These tools are available as automatic `.pyi` built-ins and through the one-import API (`pyinchant.benchmark`, `pyinchant.Timer`, etc.). The engine uses only the Python standard library. Thread pools are not presented as a general CPU speedup under the CPython GIL, and process pools document their pickling and platform constraints. See [Performance Engine documentation](docs/PERFORMANCE_ENGINE.md).
+The first Performance Engine release adds high-resolution timers, repeatable benchmarks, callable profiling, bounded LRU memoization, cache inspection and clearing, iterable chunking, thread-based mapping for I/O-bound tasks, process-based mapping for CPU-bound Python tasks, and benchmark comparison. These tools are available as automatic `.pyi` built-ins and through the one-import API (`pyinchant.benchmark`, `pyinchant.Timer`, etc.). The orchestration layer uses the Python standard library. Optional C++17 kernels add compensated real-number summation and dot products through `fast_sum` and `fast_dot`, with `math.fsum` fallbacks. Thread pools are not presented as a general CPU speedup under the CPython GIL, and process pools document their pickling and platform constraints. See [Performance Engine documentation](docs/PERFORMANCE_ENGINE.md).
 
 ```python
 report = benchmark(sum, range(10_000), repeat=5)
@@ -134,6 +134,8 @@ def calculate(value):
     return value * value
 
 print(cache_info(calculate))
+print(fast_sum([1e16, 1.0, -1e16]))
+print(fast_dot([1.5, 2.0], [2.0, 3.0]))
 print(parallel_map(abs, [-1, -2, -3], workers=2))
 ```
 
