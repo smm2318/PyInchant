@@ -230,6 +230,83 @@ PyObject* native_dot_product(PyObject*, PyObject* args) {
     return PyLong_FromLongLong(static_cast<long long>(total));
 }
 
+
+bool checked_subtract(std::int64_t left, std::int64_t right, std::int64_t& result) {
+    const auto maximum = std::numeric_limits<std::int64_t>::max();
+    const auto minimum = std::numeric_limits<std::int64_t>::min();
+    if ((right > 0 && left < minimum + right) ||
+        (right < 0 && left > maximum + right)) return false;
+    result = left - right;
+    return true;
+}
+
+PyObject* native_matrix_determinant(PyObject*, PyObject* args) {
+    PyObject* input = nullptr;
+    if (!PyArg_ParseTuple(args, "O:matrix_determinant", &input)) return nullptr;
+    Matrix values;
+    if (!read_matrix(input, values, "matrix")) return nullptr;
+    const std::size_t size = values.size();
+    if (values[0].size() != size) {
+        PyErr_SetString(PyExc_ValueError, "matrix_determinant requires a square matrix");
+        return nullptr;
+    }
+    if (size == 1) return PyLong_FromLongLong(static_cast<long long>(values[0][0]));
+
+    std::int64_t previous_pivot = 1;
+    int sign = 1;
+    bool overflow = false;
+    bool singular = false;
+    Py_BEGIN_ALLOW_THREADS
+    for (std::size_t pivot_index = 0; pivot_index + 1 < size; ++pivot_index) {
+        std::size_t pivot_row = pivot_index;
+        while (pivot_row < size && values[pivot_row][pivot_index] == 0) ++pivot_row;
+        if (pivot_row == size) {
+            singular = true;
+            break;
+        }
+        if (pivot_row != pivot_index) {
+            std::swap(values[pivot_row], values[pivot_index]);
+            sign = -sign;
+        }
+        const std::int64_t pivot = values[pivot_index][pivot_index];
+        for (std::size_t row = pivot_index + 1; row < size && !overflow; ++row) {
+            for (std::size_t column = pivot_index + 1; column < size; ++column) {
+                std::int64_t first = 0, second = 0, numerator = 0;
+                if (!checked_multiply(values[row][column], pivot, first) ||
+                    !checked_multiply(values[row][pivot_index], values[pivot_index][column], second) ||
+                    !checked_subtract(first, second, numerator)) {
+                    overflow = true;
+                    break;
+                }
+                if (numerator % previous_pivot != 0) {
+                    overflow = true;
+                    break;
+                }
+                values[row][column] = numerator / previous_pivot;
+            }
+        }
+        for (std::size_t row = pivot_index + 1; row < size; ++row)
+            values[row][pivot_index] = 0;
+        previous_pivot = pivot;
+        if (overflow) break;
+    }
+    Py_END_ALLOW_THREADS
+    if (overflow) {
+        PyErr_SetString(PyExc_OverflowError, "native matrix determinant exceeds int64 intermediate range");
+        return nullptr;
+    }
+    if (singular) return PyLong_FromLong(0);
+    const std::int64_t determinant = values[size - 1][size - 1];
+    if (sign < 0) {
+        if (determinant == std::numeric_limits<std::int64_t>::min()) {
+            PyErr_SetString(PyExc_OverflowError, "native matrix determinant exceeds int64 range");
+            return nullptr;
+        }
+        return PyLong_FromLongLong(static_cast<long long>(-determinant));
+    }
+    return PyLong_FromLongLong(static_cast<long long>(determinant));
+}
+
 PyObject* native_matrix_add(PyObject*, PyObject* args) {
     PyObject *left_input = nullptr, *right_input = nullptr;
     if (!PyArg_ParseTuple(args, "OO:matrix_add", &left_input, &right_input)) return nullptr;
@@ -299,6 +376,7 @@ PyMethodDef methods[] = {
     {"vector_variance", native_vector_variance, METH_VARARGS, "Compute population variance using Welford’s algorithm."},
     {"sum_ints", native_sum_ints, METH_VARARGS, "Sum integers using the native C++ engine."},
     {"dot_product", native_dot_product, METH_VARARGS, "Compute an integer vector dot product."},
+    {"matrix_determinant", native_matrix_determinant, METH_VARARGS, "Compute an exact integer matrix determinant."},
     {"matrix_add", native_matrix_add, METH_VARARGS, "Add two integer matrices."},
     {"matrix_multiply", native_matrix_multiply, METH_VARARGS, "Multiply two integer matrices."},
     {"matrix_transpose", native_matrix_transpose, METH_VARARGS, "Transpose an integer matrix."},
