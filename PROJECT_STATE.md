@@ -144,3 +144,5 @@ Last updated: 2026-12-24
 - Added domain-level tests and documentation describing coverage and numerical accuracy boundaries.
 - The existing top-level matrix_determinant remains the exact integer C++/Python implementation; mathx.matrix_determinant is a floating-point general matrix operation.
 - Symbolic algebra, arbitrary-precision decimal/complex matrices, FFT, GPU arrays, differential equations and optimization remain future extensions.
+
+- Added optional C++17 GCD and signed-int64 primality kernels, exposed through the Python facade with arbitrary-precision fallback and used by mathx.gcd/is_prime.
