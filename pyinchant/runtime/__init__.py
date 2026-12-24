@@ -8,6 +8,7 @@ from pyinchant.runtime import pjson
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
+    matrix_determinant,
     matrix_multiply,
     matrix_transpose,
     native_available,
@@ -23,6 +24,7 @@ __all__ = [
     "dot_product",
     "execute_source",
     "matrix_add",
+    "matrix_determinant",
     "matrix_multiply",
     "matrix_transpose",
     "native_available",
