@@ -28,7 +28,11 @@ def test_vectors_and_matrices():
     assert mathx.cross_product([1,0,0],[0,1,0])==[0,0,1]
     assert mathx.matrix_identity(2)==[[1,0],[0,1]]
     assert mathx.matrix_inverse([[1,0],[0,2]])==[[1.0,0.0],[0.0,0.5]]
-    assert mathx.matrix_determinant([[1,2],[3,4]])==pytest.approx(-2)
+    assert mathx.matrix_determinant([[1,2],[3,4]]) == -2
+    assert type(mathx.matrix_determinant([[1,2],[3,4]])) is int
+    assert mathx.matrix_multiply([[1,2]], [[3],[4]]) == [[11]]
+    assert type(mathx.matrix_multiply([[1,2]], [[3],[4]])[0][0]) is int
+    assert mathx.matrix_multiply([[1.0,2.0]], [[3.0],[4.0]]) == [[11.0]]
 
 def test_numerical_methods():
     assert mathx.quadratic_roots(1,-3,2)==(1.0,2.0)
