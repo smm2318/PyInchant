@@ -14,7 +14,7 @@ def test_version_command(capsys) -> None:
 
 def test_run_python_compatible_pyi(tmp_path: Path, capsys) -> None:
     source = tmp_path / "hello.pyi"
-    source.write_text('print("hello")\\n', encoding="utf-8")
+    source.write_text('print("hello")' + chr(10), encoding="utf-8")
     assert main(["run", str(source)]) == 0
     assert capsys.readouterr().out.strip() == "hello"
 
