@@ -34,25 +34,35 @@ PyInchant-owned built-ins are injected into the global namespace of every execut
 The initial runtime namespace provides:
 - `sum_ints(...)`: integer summation using the optional native implementation when
   available, with Python's arbitrary-precision behavior as fallback.
-- `math`: Python's standard math module, made available by the runtime.
-- `native.backend()`: a small diagnostic that reports whether the active integer
-  summation backend is C++ or Python.
+- `math`: Python's standard math module.
+- `native.backend()`: a diagnostic for the active integer-summation backend.
+- `json`: Python's standard JSON module.
+- `pjson`: PyInchant's PJSON v1 parser, serializer, and schema validator.
 
 This is an initial runtime foundation, not the complete built-in library. The
 implementation modules may use Python imports internally; the no-import rule applies
-to the source code written by PyInchant users. Heavy engines should still load on demand,
-and third-party packages remain manageable through pip-compatible workflows.
+to source code written by PyInchant users. Heavy engines should load on demand, and
+third-party packages remain manageable through pip-compatible workflows.
+
+## PJSON v1
+
+PJSON documents use JSON syntax and a fixed object envelope:
+- `$meta`: optional metadata object.
+- `$schema`: optional schema object.
+- `$data`: required application payload.
+
+The data envelope avoids collisions between PJSON control keys and user payload keys.
+The initial validator supports object, array, string, integer, number, boolean, and
+null types; required/properties/additionalProperties for objects; items for arrays;
+enum; numeric minimum/maximum; and string minLength/maxLength.
+
+This is a deliberately limited schema subset, not full JSON Schema compatibility.
+`pjson.to_json(document)` exports only the `$data` payload to standard JSON.
+See [PJSON_V1.md](PJSON_V1.md) for the normative v1 contract.
 
 ## Source format
 
 .pyi is the chosen PyInchant source extension. The compiler must initially preserve standard Python behavior and add extensions incrementally. The extension is also used by Python type-stub tooling, so editor and type-checker interoperability is an explicit compatibility risk to test.
-
-## Data formats
-
-Standard JSON remains fully supported as the interoperability baseline. The planned
-.pjson format is a PyInchant-specific extended data format for structured metadata
-and schema capabilities. Its syntax and validation rules must be specified before
-implementation; it must not silently break ordinary JSON interoperability.
 
 ## Performance requirements
 
@@ -66,6 +76,6 @@ The first release targets Windows, Linux, and macOS. Platform-specific functiona
 
 The CLI supports version reporting, environment diagnostics, starter project creation,
 and execution of Python-compatible .pyi files with an initial import-free runtime
-namespace. The optional native bridge demonstrates Python-to-C++ integration through
-a small integer-summing operation. These are foundation components, not the completed
-PyInchant runtime or compiler.
+namespace. The runtime includes a first PJSON v1 implementation and a small optional
+native integer-summing bridge. These are foundation components, not the completed
+PyInchant runtime, compiler, or capability engines.
