@@ -27,15 +27,15 @@ Last updated: 2026-12-24
 
 ## Data format decisions
 
-- Standard JSON support is required and remains available through the runtime's `json` built-in.
+- Standard JSON support is required and remains available through the runtime's json built-in.
 - PJSON v1 uses standard JSON syntax with a fixed top-level envelope:
-  - `$meta`: optional metadata object.
-  - `$schema`: optional schema object.
-  - `$data`: required application payload.
+  - $meta: optional metadata object.
+  - $schema: optional schema object.
+  - $data: required application payload.
 - PJSON v1 documents are valid JSON text.
 - The initial schema validator supports object, array, string, integer, number, boolean, and null types; required, properties, additionalProperties=false, items, enum, minimum, maximum, minLength, and maxLength.
 - The validator is a documented subset, not full JSON Schema compatibility.
-- `pjson.to_json(document)` exports the `$data` payload as ordinary JSON.
+- pjson.to_json(document) exports the $data payload as ordinary JSON.
 - The PJSON runtime API is available to .pyi programs without imports.
 
 ## Planned capability engines
@@ -61,7 +61,7 @@ Last updated: 2026-12-24
 
 - M0 — Project Foundation: in progress
 - M1 — Installer: in progress (custom Tkinter GUI and CLI preview implemented)
-- M2 — Core & Runtime: in progress (initial import-free namespace and PJSON v1 support implemented)
+- M2 — Core & Runtime: in progress
 - M3 — Compiler: not started
 - M4 — Package System: not started
 - M5 — Extended Python and capability engines: not started
@@ -80,11 +80,15 @@ Last updated: 2026-12-24
 - Native arithmetic and matrix loops release the GIL after converting Python inputs to native integer buffers
 - Python-facing native API with automatic arbitrary-precision Python fallback
 - Runtime namespace injection for .pyi programs, with no PyInchant imports required in user source
-- Initial runtime built-ins: sum_ints(...), dot_product(...), matrix_add(...), matrix_multiply(...), matrix_transpose(...), math, native.backend(), json, and pjson
+- Initial runtime built-ins: sum_ints, dot_product, matrix_add, matrix_multiply, matrix_transpose, math, native.backend(), json, and pjson
 - PJSON v1 envelope, parser, serializer, and limited schema validator
 - PJSON v1 format documentation and tests
 - Native engine architecture documentation
-- Custom cross-platform Tkinter installer GUI with purple PyInchant identity, source-folder picker, progress indicator, status check, install and uninstall actions\n- Installer CLI for local-source install, status, uninstall, and GUI launch\n- Installer core validates source checkouts and installs into the active Python interpreter\n- Installer documentation and focused tests\n- GitHub Actions test matrix for Python 3.11–3.13 on Ubuntu, Windows, and macOS
+- Custom cross-platform Tkinter installer GUI with purple PyInchant identity, source-folder picker, progress indicator, status check, install and uninstall actions
+- Installer CLI for local-source install, status, uninstall, and GUI launch
+- Installer core validates source checkouts and installs into the active Python interpreter
+- Installer documentation and focused tests
+- GitHub Actions test matrix for Python 3.11–3.13 on Ubuntu, Windows, and macOS
 
 ## Important limitations
 
@@ -93,14 +97,21 @@ Last updated: 2026-12-24
 - PJSON validation implements only the documented v1 subset; it is not full JSON Schema.
 - The 16 capability engines are planned; they are not implemented yet.
 - The native extension currently accelerates integer vector and matrix operations; it is not a general accelerator.
-- The C++ extension and cross-platform builds still require complete CI verification.\n- The installer GUI requires a Python build with Tk support; it is a source-run preview, not yet a signed standalone installer executable.
+- The C++ extension and cross-platform builds still require complete CI verification.
+- The installer GUI requires a Python build with Tk support; it is a source-run preview, not yet a signed standalone installer executable.
 
 ## Next steps
 
 1. Verify the import-free runtime namespace and PJSON tests on the full CI matrix.
 2. Complete M0 with cross-platform quality checks and repository structure review.
 3. Expand PJSON only through explicitly specified, backward-compatible additions.
-4. Benchmark the C++ numeric kernels against their Python fallbacks and expand only where measurements justify it.
-5. Benchmark the vector and matrix kernels against their Python fallbacks on supported platforms.
-6. Package and test the installer on Windows, Linux, and macOS; then add release artifacts.
-7. Start M3 compiler work after runtime contracts are stable.
+4. Benchmark the C++ numeric kernels against their Python fallbacks.
+5. Package and test the installer on Windows, Linux, and macOS; then add release artifacts.
+6. Start M3 compiler work after runtime contracts are stable.
+
+## Installer repair — 2026-12-24
+
+- Fixed malformed project-script metadata in pyproject.toml: the two console-script entries are now separate valid TOML assignments.
+- Reworked the GUI layout with a persistent bottom action bar, a clearer PyInchant header, and an in-window scrollable installation log.
+- Long pip tracebacks are shown in the log instead of a giant modal error dialog, so the Install and Uninstall controls remain available.
+- Added a TOML parsing regression test for the package metadata.
