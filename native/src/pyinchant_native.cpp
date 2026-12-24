@@ -151,13 +151,16 @@ PyObject* native_sum_reals(PyObject*, PyObject* args) {
     double total = 0.0;
     double compensation = 0.0;
     Py_BEGIN_ALLOW_THREADS
-    // Kahan compensated summation reduces loss of low-order bits.
+    // Neumaier compensation also handles large/small cancellation orders.
     for (const double value : values) {
-        const double adjusted = value - compensation;
-        const double next = total + adjusted;
-        compensation = (next - total) - adjusted;
+        const double next = total + value;
+        if (std::abs(total) >= std::abs(value))
+            compensation += (total - next) + value;
+        else
+            compensation += (value - next) + total;
         total = next;
     }
+    total += compensation;
     Py_END_ALLOW_THREADS
     if (!std::isfinite(total)) {
         PyErr_SetString(PyExc_OverflowError, "sum_reals result is outside the finite float range");
@@ -182,11 +185,14 @@ PyObject* native_dot_product_reals(PyObject*, PyObject* args) {
     for (std::size_t index = 0; index < left.size(); ++index) {
         const double product = left[index] * right[index];
         if (!std::isfinite(product)) { overflow = true; break; }
-        const double adjusted = product - compensation;
-        const double next = total + adjusted;
-        compensation = (next - total) - adjusted;
+        const double next = total + product;
+        if (std::abs(total) >= std::abs(product))
+            compensation += (total - next) + product;
+        else
+            compensation += (product - next) + total;
         total = next;
     }
+    total += compensation;
     Py_END_ALLOW_THREADS
     if (overflow || !std::isfinite(total)) {
         PyErr_SetString(PyExc_OverflowError, "dot_product_reals result is outside the finite float range");
