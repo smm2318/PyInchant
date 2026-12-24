@@ -3,6 +3,7 @@ from __future__ import annotations
 import math as _m
 from collections import Counter
 from itertools import combinations as _comb, permutations as _perm
+from pyinchant.runtime.native import gcd_ints as _native_gcd, is_prime_fast as _native_is_prime
 
 PI, TAU, E, PHI, INF, NAN = _m.pi, _m.tau, _m.e, (1+5**0.5)/2, _m.inf, _m.nan
 
@@ -23,7 +24,7 @@ def _mat(a, name="matrix"):
     return a
 
 # Arithmetic
-def gcd(a,b): return _m.gcd(a,b)
+def gcd(a,b): return _native_gcd(a,b)
 def lcm(a,b): return _m.lcm(a,b)
 def gcd_many(xs):
     xs=list(xs)
@@ -67,13 +68,7 @@ def is_close(a,b,rel_tol=1e-9,abs_tol=0.0): return _m.isclose(a,b,rel_tol=rel_to
 def is_prime(n):
     if not isinstance(n,int) or isinstance(n,bool): raise TypeError("is_prime requires integer")
     if n<2:return False
-    if n in (2,3):return True
-    if n%2==0 or n%3==0:return False
-    d=5
-    while d*d<=n:
-        if n%d==0 or n%(d+2)==0:return False
-        d+=6
-    return True
+    return _native_is_prime(n)
 def primes_up_to(n):
     if not isinstance(n,int) or isinstance(n,bool): raise TypeError("limit requires integer")
     if n<2:return []
