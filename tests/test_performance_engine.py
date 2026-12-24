@@ -119,3 +119,16 @@ def test_pyi_namespace_has_performance_without_import():
 def test_fast_numeric_kernels_are_available_from_performance_engine():
     assert performance.fast_sum([1e16, 1.0, -1e16]) == pytest.approx(1.0)
     assert performance.fast_dot([1.5, 2.0], [2.0, 3.0]) == pytest.approx(9.0)
+
+
+def test_native_fast_kernels_are_injected_without_import():
+    from pyinchant.runtime.namespace import execute_source
+
+    namespace = execute_source(
+        "sum_result = fast_sum([1e16, 1.0, -1e16])\\n"
+        "dot_result = fast_dot([1.5, 2.0], [2.0, 3.0])\\n"
+        "native_sum = native.sum_reals([1.0, 2.0, 3.0])\\n"
+    )
+    assert namespace["sum_result"] == pytest.approx(1.0)
+    assert namespace["dot_result"] == pytest.approx(9.0)
+    assert namespace["native_sum"] == pytest.approx(6.0)
