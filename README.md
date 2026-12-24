@@ -121,6 +121,31 @@ The initial validator supports a documented subset of schema keywords. It is not
 JSON Schema compatibility. `pjson.to_json(document)` exports the `$data` payload as
 ordinary JSON. See [PJSON v1 specification](docs/PJSON_V1.md).
 
+## Performance Engine v1
+
+The first Performance Engine release adds high-resolution timers, repeatable benchmarks, callable profiling, bounded LRU memoization, cache inspection and clearing, iterable chunking, thread-based mapping for I/O-bound tasks, process-based mapping for CPU-bound Python tasks, and benchmark comparison. These tools are available as automatic `.pyi` built-ins and through the one-import API (`pyinchant.benchmark`, `pyinchant.Timer`, etc.). The engine uses only the Python standard library. Thread pools are not presented as a general CPU speedup under the CPython GIL, and process pools document their pickling and platform constraints. See [Performance Engine documentation](docs/PERFORMANCE_ENGINE.md).
+
+```python
+report = benchmark(sum, range(10_000), repeat=5)
+print(report["median_seconds"])
+
+@memoize(maxsize=256)
+def calculate(value):
+    return value * value
+
+print(cache_info(calculate))
+print(parallel_map(abs, [-1, -2, -3], workers=2))
+```
+
+For ordinary `.py` files, keep the single import:
+
+```python
+import pyinchant
+
+report = pyinchant.benchmark(sum, range(10_000), repeat=5)
+print(report["median_seconds"])
+```
+
 ## Native engine bootstrap
 
 The optional native module is written in C++17 and connects through the CPython C API. It currently provides checked integer summation, vector dot products, GCD, primality testing, mean and variance, and integer matrix determinant, addition, multiplication, and transpose. Native arithmetic loops release the GIL, while the Python facade preserves arbitrary-precision integer behavior through fallbacks. See [Native Engine Architecture](docs/NATIVE_ENGINE.md).
