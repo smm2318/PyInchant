@@ -24,7 +24,7 @@ not need to import PyInchant modules:
 ```python
 print(sum_ints([10, 20, 30]))
 print(dot_product([1, 2, 3], [4, 5, 6]))\nprint(vector_mean([1, 2, 3, 4]))\nprint(vector_variance([2, 4, 4, 4, 5, 5, 7, 9]))
-print(matrix_add([[1, 2]], [[3, 4]]))
+print(matrix_determinant([[1, 2], [3, 4]]))\nprint(matrix_add([[1, 2]], [[3, 4]]))
 print(matrix_multiply([[1, 2]], [[3], [4]]))
 print(matrix_transpose([[1, 2, 3], [4, 5, 6]]))
 ```
@@ -36,7 +36,7 @@ multiplication overflow before performing operations. The Python facade falls
 back to Python's arbitrary-precision integers when inputs or intermediate
 results exceed the native range.
 
-Statistics accept non-empty iterables of finite real numbers; variance uses the population definition (division by N). The C++ variance kernel uses Welford's online algorithm.\n\nMatrix inputs must be non-empty rectangular matrices containing integers.
+Statistics accept non-empty iterables of finite real numbers; variance uses the population definition (division by N). The C++ variance kernel uses Welford's online algorithm.\n\n`matrix_determinant` requires a square integer matrix and uses fraction-free Bareiss elimination. The native implementation checks intermediate overflow; the Python fallback preserves arbitrary-precision integer results.\n\nMatrix inputs must be non-empty rectangular matrices containing integers.
 Addition requires identical shapes. Multiplication requires the left matrix's
 column count to equal the right matrix's row count. Transpose accepts any
 non-empty rectangular matrix. Invalid shapes raise `ValueError`; non-integer
