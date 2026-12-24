@@ -7,6 +7,9 @@ runtime built-ins automatically and do not need to import this package.
 from pyinchant.runtime import pjson
 from pyinchant.runtime.native import (
     dot_product,
+    matrix_add,
+    matrix_multiply,
+    matrix_transpose,
     native_available,
     native_backend,
     sum_ints,
@@ -17,6 +20,9 @@ __all__ = [
     "build_namespace",
     "dot_product",
     "execute_source",
+    "matrix_add",
+    "matrix_multiply",
+    "matrix_transpose",
     "native_available",
     "native_backend",
     "pjson",
