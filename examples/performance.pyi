@@ -10,6 +10,9 @@ report = benchmark(sum, range(10_000), repeat=5, warmup=1)
 print("Median:", report["median_seconds"])
 print("Calls per second:", report["calls_per_second"])
 
+print("Compensated sum:", fast_sum([1e16, 1.0, -1e16]))
+print("Fast dot:", fast_dot([1.5, 2.0], [2.0, 3.0]))
+
 @memoize(maxsize=128)
 def square(value):
     return value * value
