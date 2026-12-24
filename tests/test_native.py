@@ -3,6 +3,7 @@ import pytest
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
+    matrix_determinant,
     matrix_multiply,
     matrix_transpose,
     native_available,
@@ -170,3 +171,43 @@ def test_statistics_builtins_are_available_without_import(tmp_path, capsys) -> N
     output = capsys.readouterr().out.splitlines()
     assert output[0] == "2.5"
     assert float(output[1]) == pytest.approx(4.0)
+
+
+def test_matrix_determinant_one_by_one() -> None:
+    assert matrix_determinant([[7]]) == 7
+
+
+def test_matrix_determinant_two_by_two() -> None:
+    assert matrix_determinant([[1, 2], [3, 4]]) == -2
+
+
+def test_matrix_determinant_three_by_three() -> None:
+    assert matrix_determinant([[6, 1, 1], [4, -2, 5], [2, 8, 7]]) == -306
+
+
+def test_matrix_determinant_requires_square_matrix() -> None:
+    with pytest.raises(ValueError, match="square"):
+        matrix_determinant([[1, 2, 3], [4, 5, 6]])
+
+
+def test_matrix_determinant_returns_zero_for_singular_matrix() -> None:
+    assert matrix_determinant([[1, 2], [2, 4]]) == 0
+
+
+def test_matrix_determinant_preserves_arbitrary_precision() -> None:
+    huge = 2**100
+    assert matrix_determinant([[huge, 0], [0, huge]]) == huge * huge
+
+
+def test_matrix_determinant_handles_row_swaps() -> None:
+    assert matrix_determinant([[0, 1], [2, 3]]) == -2
+
+
+def test_matrix_determinant_is_available_without_import(tmp_path, capsys) -> None:
+    from pyinchant.runtime import execute_source
+
+    execute_source(
+        "print(matrix_determinant([[1, 2], [3, 4]]))\\n",
+        str(tmp_path / "determinant.pyi"),
+    )
+    assert capsys.readouterr().out.strip() == "-2"
