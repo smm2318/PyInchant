@@ -114,3 +114,8 @@ def test_pyi_namespace_has_performance_without_import():
     assert namespace["result"]["repeat"] == 2
     assert namespace["parts"] == [[0, 1], [2, 3], [4]]
     assert namespace["mapped"] == [1, 2]
+
+
+def test_fast_numeric_kernels_are_available_from_performance_engine():
+    assert performance.fast_sum([1e16, 1.0, -1e16]) == pytest.approx(1.0)
+    assert performance.fast_dot([1.5, 2.0], [2.0, 3.0]) == pytest.approx(9.0)
