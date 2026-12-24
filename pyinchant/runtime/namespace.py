@@ -12,6 +12,7 @@ from pyinchant.runtime import pjson as pjson_module
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
+    matrix_determinant,
     matrix_multiply,
     matrix_transpose,
     native_backend,
@@ -37,6 +38,7 @@ def build_namespace(source_path: str | Path) -> dict[str, Any]:
         "vector_variance": vector_variance,
         "dot_product": dot_product,
         "matrix_add": matrix_add,
+        "matrix_determinant": matrix_determinant,
         "matrix_multiply": matrix_multiply,
         "matrix_transpose": matrix_transpose,
     }
