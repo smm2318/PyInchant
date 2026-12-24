@@ -37,8 +37,9 @@ def validate_source(source: str | Path) -> Path:
         raise FileNotFoundError(f"Source directory does not exist: {path}")
     if not (path / "pyproject.toml").is_file():
         raise FileNotFoundError(f"No pyproject.toml found in: {path}")
-    if not (path / "pyinchant").is_dir():
-        raise FileNotFoundError(f"No pyinchant package directory found in: {path}")
+    package_dir = path / "pyinchant"
+    if not package_dir.is_dir() or not (package_dir / "__init__.py").is_file():
+        raise FileNotFoundError(f"No valid pyinchant package found in: {path}")
     return path
 
 
