@@ -2,6 +2,7 @@
 #include <Python.h>
 
 #include <cstdint>
+#include <cmath>
 #include <limits>
 #include <vector>
 
@@ -106,6 +107,86 @@ PyObject* matrix_to_python(const Matrix& matrix) {
         PyList_SET_ITEM(outer, static_cast<Py_ssize_t>(row), inner);
     }
     return outer;
+}
+
+
+bool read_real_sequence(PyObject* object, std::vector<double>& values) {
+    PyObject* sequence = PySequence_Fast(object, "expected an iterable of real numbers");
+    if (sequence == nullptr) return false;
+    const Py_ssize_t size = PySequence_Fast_GET_SIZE(sequence);
+    PyObject** items = PySequence_Fast_ITEMS(sequence);
+    values.reserve(static_cast<std::size_t>(size));
+    for (Py_ssize_t index = 0; index < size; ++index) {
+        if (!PyLong_Check(items[index]) && !PyFloat_Check(items[index])) {
+            Py_DECREF(sequence);
+            PyErr_SetString(PyExc_TypeError, "statistics operations only accept real numbers");
+            return false;
+        }
+        const double value = PyFloat_AsDouble(items[index]);
+        if (PyErr_Occurred()) {
+            Py_DECREF(sequence);
+            return false;
+        }
+        if (!std::isfinite(value)) {
+            Py_DECREF(sequence);
+            PyErr_SetString(PyExc_ValueError, "statistics operations require finite numbers");
+            return false;
+        }
+        values.push_back(value);
+    }
+    Py_DECREF(sequence);
+    if (values.empty()) {
+        PyErr_SetString(PyExc_ValueError, "statistics require at least one value");
+        return false;
+    }
+    return true;
+}
+
+PyObject* native_vector_mean(PyObject*, PyObject* args) {
+    PyObject* input = nullptr;
+    if (!PyArg_ParseTuple(args, "O:vector_mean", &input)) return nullptr;
+    std::vector<double> values;
+    if (!read_real_sequence(input, values)) return nullptr;
+    double mean = 0.0;
+    Py_BEGIN_ALLOW_THREADS
+    double total = 0.0;
+    for (const double value : values) total += value;
+    mean = total / static_cast<double>(values.size());
+    Py_END_ALLOW_THREADS
+    if (!std::isfinite(mean)) {
+        PyErr_SetString(PyExc_OverflowError, "vector_mean result is outside the finite float range");
+        return nullptr;
+    }
+    return PyFloat_FromDouble(mean);
+}
+
+PyObject* native_vector_variance(PyObject*, PyObject* args) {
+    PyObject* input = nullptr;
+    if (!PyArg_ParseTuple(args, "O:vector_variance", &input)) return nullptr;
+    std::vector<double> values;
+    if (!read_real_sequence(input, values)) return nullptr;
+    double mean = 0.0;
+    double squared_deviations = 0.0;
+    Py_BEGIN_ALLOW_THREADS
+    // Welford's online algorithm computes population variance in one pass.
+    std::size_t count = 0;
+    double running_mean = 0.0;
+    double sum_squares = 0.0;
+    for (const double value : values) {
+        ++count;
+        const double delta = value - running_mean;
+        running_mean += delta / static_cast<double>(count);
+        const double delta_after = value - running_mean;
+        sum_squares += delta * delta_after;
+    }
+    mean = running_mean;
+    squared_deviations = sum_squares / static_cast<double>(count);
+    Py_END_ALLOW_THREADS
+    if (!std::isfinite(mean) || !std::isfinite(squared_deviations)) {
+        PyErr_SetString(PyExc_OverflowError, "vector_variance result is outside the finite float range");
+        return nullptr;
+    }
+    return PyFloat_FromDouble(squared_deviations);
 }
 
 PyObject* native_sum_ints(PyObject*, PyObject* args) {
@@ -214,6 +295,8 @@ PyObject* native_matrix_multiply(PyObject*, PyObject* args) {
 }
 
 PyMethodDef methods[] = {
+    {"vector_mean", native_vector_mean, METH_VARARGS, "Compute the arithmetic mean of real values."},
+    {"vector_variance", native_vector_variance, METH_VARARGS, "Compute population variance using Welford’s algorithm."},
     {"sum_ints", native_sum_ints, METH_VARARGS, "Sum integers using the native C++ engine."},
     {"dot_product", native_dot_product, METH_VARARGS, "Compute an integer vector dot product."},
     {"matrix_add", native_matrix_add, METH_VARARGS, "Add two integer matrices."},
