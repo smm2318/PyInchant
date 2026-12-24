@@ -101,5 +101,6 @@ Last updated: 2026-12-24
 2. Complete M0 with cross-platform quality checks and repository structure review.
 3. Expand PJSON only through explicitly specified, backward-compatible additions.
 4. Benchmark the C++ numeric kernels against their Python fallbacks and expand only where measurements justify it.
-5. Benchmark the vector and matrix kernels against their Python fallbacks on supported platforms.\n6. Start M1 installer architecture and installation lifecycle.
+5. Benchmark the vector and matrix kernels against their Python fallbacks on supported platforms.
+6. Start M1 installer architecture and installation lifecycle.
 7. Start M3 compiler work after runtime contracts are stable.
