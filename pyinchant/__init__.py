@@ -22,6 +22,9 @@ __version__ = "0.1.0.dev0"
 # Grouped capability namespaces.
 from pyinchant.runtime import mathx as mathx
 from pyinchant.runtime import pjson as pjson
+from pyinchant.runtime import performance as performance
+from pyinchant.runtime.performance import *  # noqa: F403
+from pyinchant.runtime.performance import __all__ as _performance_exports
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
@@ -58,6 +61,7 @@ from pyinchant.runtime.namespace import build_namespace, execute_source
 
 __all__ = sorted(
     set(_mathx_exports)
+    | set(_performance_exports)
     | {
         "__version__",
         "build_namespace",
@@ -74,6 +78,7 @@ __all__ = sorted(
         "native_available",
         "native_backend",
         "pjson",
+        "performance",
         "sum_ints",
         "vector_mean",
         "vector_variance",
