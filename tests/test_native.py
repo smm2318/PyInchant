@@ -8,6 +8,8 @@ from pyinchant.runtime.native import (
     native_available,
     native_backend,
     sum_ints,
+    vector_mean,
+    vector_variance,
 )
 
 
@@ -132,3 +134,39 @@ def test_native_matrix_builtins_are_available_without_import(tmp_path, capsys) -
         "[[11]]",
         "[[1, 4], [2, 5], [3, 6]]",
     ]
+
+
+def test_vector_mean_computes_arithmetic_mean() -> None:
+    assert vector_mean([2, 4, 6, 8]) == 5.0
+
+
+def test_vector_mean_accepts_generators() -> None:
+    assert vector_mean(value for value in [1.5, 2.5, 3.5]) == 2.5
+
+
+def test_vector_mean_rejects_empty_and_non_finite_values() -> None:
+    with pytest.raises(ValueError, match="at least one"):
+        vector_mean([])
+    with pytest.raises(ValueError, match="finite"):
+        vector_mean([1.0, float("nan")])
+
+
+def test_vector_variance_uses_population_definition() -> None:
+    assert vector_variance([2, 4, 4, 4, 5, 5, 7, 9]) == pytest.approx(4.0)
+
+
+def test_vector_variance_handles_identical_values() -> None:
+    assert vector_variance([3.25, 3.25, 3.25]) == 0.0
+
+
+def test_statistics_builtins_are_available_without_import(tmp_path, capsys) -> None:
+    from pyinchant.runtime import execute_source
+
+    execute_source(
+        "print(vector_mean([1, 2, 3, 4]))\\n"
+        "print(vector_variance([2, 4, 4, 4, 5, 5, 7, 9]))\\n",
+        str(tmp_path / "statistics.pyi"),
+    )
+    output = capsys.readouterr().out.splitlines()
+    assert output[0] == "2.5"
+    assert float(output[1]) == pytest.approx(4.0)
