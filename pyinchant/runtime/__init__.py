@@ -4,7 +4,7 @@ This package is an implementation interface. Executed .pyi programs receive
 runtime built-ins automatically and do not need to import this package.
 """
 
-from pyinchant.runtime import pjson
+from pyinchant.runtime import pjson, mathx
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
@@ -27,6 +27,7 @@ __all__ = [
     "matrix_determinant",
     "matrix_multiply",
     "matrix_transpose",
+    "mathx",
     "native_available",
     "native_backend",
     "pjson",
