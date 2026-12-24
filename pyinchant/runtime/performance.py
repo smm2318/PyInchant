@@ -20,6 +20,9 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Iterator
 
+from pyinchant.runtime.native import sum_reals as _native_sum_reals
+from pyinchant.runtime.native import dot_product_reals as _native_dot_product_reals
+
 
 _cache_lock = threading.RLock()
 _cached_functions: weakref.WeakSet = weakref.WeakSet()
@@ -296,6 +299,16 @@ def process_map(
         return list(executor.map(fn, iterable, chunksize=chunksize))
 
 
+def fast_sum(values: Iterable[float]) -> float:
+    """Sum finite real values through the optional C++ kernel or Python fallback."""
+    return _native_sum_reals(values)
+
+
+def fast_dot(left: Iterable[float], right: Iterable[float]) -> float:
+    """Compute a real-vector dot product through the optional C++ kernel."""
+    return _native_dot_product_reals(left, right)
+
+
 def speedup(original_seconds: float, optimized_seconds: float) -> float:
     """Return the speedup ratio; values above 1 mean the second run was faster."""
     if original_seconds <= 0 or optimized_seconds <= 0:
@@ -318,4 +331,6 @@ __all__ = [
     "parallel_map",
     "process_map",
     "speedup",
+    "fast_sum",
+    "fast_dot",
 ]
