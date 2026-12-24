@@ -27,11 +27,16 @@ Last updated: 2026-12-24
 
 ## Data format decisions
 
-- Standard JSON support is required.
-- .pjson is the planned PyInchant-specific extended data format.
-- Its intended direction includes richer metadata and schema support.
-- Exact syntax and validation semantics remain to be specified before implementation.
-- PJSON must retain a clear interoperability path to standard JSON.
+- Standard JSON support is required and remains available through the runtime's `json` built-in.
+- PJSON v1 uses standard JSON syntax with a fixed top-level envelope:
+  - `$meta`: optional metadata object.
+  - `$schema`: optional schema object.
+  - `$data`: required application payload.
+- PJSON v1 documents are valid JSON text.
+- The initial schema validator supports object, array, string, integer, number, boolean, and null types; required, properties, additionalProperties=false, items, enum, minimum, maximum, minLength, and maxLength.
+- The validator is a documented subset, not full JSON Schema compatibility.
+- `pjson.to_json(document)` exports the `$data` payload as ordinary JSON.
+- The PJSON runtime API is available to .pyi programs without imports.
 
 ## Planned capability engines
 
@@ -56,7 +61,7 @@ Last updated: 2026-12-24
 
 - M0 — Project Foundation: in progress
 - M1 — Installer: not started
-- M2 — Core & Runtime: in progress (initial import-free namespace implemented)
+- M2 — Core & Runtime: in progress (initial import-free namespace and PJSON v1 support implemented)
 - M3 — Compiler: not started
 - M4 — Package System: not started
 - M5 — Extended Python and capability engines: not started
@@ -73,7 +78,9 @@ Last updated: 2026-12-24
 - Optional C++17 extension using the CPython C API
 - Python-facing native API with automatic Python fallback
 - Runtime namespace injection for .pyi programs, with no PyInchant imports required in user source
-- Initial runtime built-ins: sum_ints(...), math, and native.backend()
+- Initial runtime built-ins: sum_ints(...), math, native.backend(), json, and pjson
+- PJSON v1 envelope, parser, serializer, and limited schema validator
+- PJSON v1 format documentation and tests
 - Native engine architecture documentation
 - GitHub Actions test matrix for Python 3.11–3.13 on Ubuntu, Windows, and macOS
 
@@ -81,16 +88,16 @@ Last updated: 2026-12-24
 
 - The .pyi runner currently accepts Python-compatible syntax only.
 - The extended-language compiler does not exist yet.
+- PJSON validation implements only the documented v1 subset; it is not full JSON Schema.
 - The 16 capability engines are planned; they are not implemented yet.
-- PJSON syntax and schema-validation semantics are not implemented or finalized yet.
 - The native extension currently demonstrates the integration boundary with one small integer-summing operation; it is not a general accelerator.
 - The C++ extension and cross-platform builds still require complete CI verification.
 
 ## Next steps
 
-1. Verify the import-free runtime namespace on the full CI matrix.
+1. Verify the import-free runtime namespace and PJSON tests on the full CI matrix.
 2. Complete M0 with cross-platform quality checks and repository structure review.
-3. Specify the .pjson v1 syntax and schema-validation contract, then implement it with JSON interoperability.
+3. Expand PJSON only through explicitly specified, backward-compatible additions.
 4. Continue M2 runtime built-ins while keeping native acceleration optional.
 5. Start M1 installer architecture and installation lifecycle.
 6. Start M3 compiler work after runtime contracts are stable.
