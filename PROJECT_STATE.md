@@ -76,11 +76,11 @@ Last updated: 2026-12-24
 - Starter project generation
 - Initial tests for package, CLI, source execution, project creation, and native API fallback
 - Optional C++17 extension using the CPython C API
-- Native checked integer summation and vector dot-product kernels
-- Native arithmetic loops release the GIL after converting Python inputs to native integer buffers
+- Native checked integer summation, vector dot-product, and integer matrix add/multiply/transpose kernels
+- Native arithmetic and matrix loops release the GIL after converting Python inputs to native integer buffers
 - Python-facing native API with automatic arbitrary-precision Python fallback
 - Runtime namespace injection for .pyi programs, with no PyInchant imports required in user source
-- Initial runtime built-ins: sum_ints(...), dot_product(...), math, native.backend(), json, and pjson
+- Initial runtime built-ins: sum_ints(...), dot_product(...), matrix_add(...), matrix_multiply(...), matrix_transpose(...), math, native.backend(), json, and pjson
 - PJSON v1 envelope, parser, serializer, and limited schema validator
 - PJSON v1 format documentation and tests
 - Native engine architecture documentation
@@ -92,7 +92,7 @@ Last updated: 2026-12-24
 - The extended-language compiler does not exist yet.
 - PJSON validation implements only the documented v1 subset; it is not full JSON Schema.
 - The 16 capability engines are planned; they are not implemented yet.
-- The native extension currently accelerates two integer operations (sum and dot product); it is not a general accelerator.
+- The native extension currently accelerates integer vector and matrix operations; it is not a general accelerator.
 - The C++ extension and cross-platform builds still require complete CI verification.
 
 ## Next steps
@@ -101,5 +101,5 @@ Last updated: 2026-12-24
 2. Complete M0 with cross-platform quality checks and repository structure review.
 3. Expand PJSON only through explicitly specified, backward-compatible additions.
 4. Benchmark the C++ numeric kernels against their Python fallbacks and expand only where measurements justify it.
-5. Start M1 installer architecture and installation lifecycle.
-6. Start M3 compiler work after runtime contracts are stable.
+5. Benchmark the vector and matrix kernels against their Python fallbacks on supported platforms.\n6. Start M1 installer architecture and installation lifecycle.
+7. Start M3 compiler work after runtime contracts are stable.
