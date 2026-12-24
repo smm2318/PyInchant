@@ -9,15 +9,11 @@ from types import SimpleNamespace
 from typing import Any
 
 from pyinchant.runtime import pjson as pjson_module
-from pyinchant.runtime.native import native_backend, sum_ints
+from pyinchant.runtime.native import dot_product, native_backend, sum_ints
 
 
 def build_namespace(source_path: str | Path) -> dict[str, Any]:
-    """Build the globals dictionary supplied to a .pyi program.
-
-    PyInchant implementation modules may use imports internally. Programs
-    executed by this runtime receive PyInchant-owned built-ins automatically.
-    """
+    """Build the globals dictionary supplied to a .pyi program."""
     native = SimpleNamespace(backend=native_backend)
     return {
         "__name__": "__main__",
@@ -28,6 +24,7 @@ def build_namespace(source_path: str | Path) -> dict[str, Any]:
         "native": native,
         "pjson": pjson_module,
         "sum_ints": sum_ints,
+        "dot_product": dot_product,
     }
 
 
