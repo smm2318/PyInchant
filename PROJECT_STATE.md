@@ -158,3 +158,20 @@ Last updated: 2026-12-24
 - Added regression tests for the one-import API, grouped namespaces, native facade, and package-level operations.
 - Updated README with a dedicated standard-`.py` quickstart.
 - CI execution is required before calling this API fully verified.
+
+
+## Performance Engine v1 — 2026-12-24
+
+- Added `pyinchant/runtime/performance.py` using Python standard-library components only.
+- Added reusable high-resolution `Timer` context manager and one-shot `measure`.
+- Added repeatable `benchmark` reports with warmups, raw samples, min/median/mean/max, standard deviation, and calls-per-second.
+- Added `benchmark_many`, `compare_benchmarks`, and `speedup` utilities.
+- Added cProfile-based `profile` reports with top function rows.
+- Added bounded LRU `memoize` / `cached`, per-function `cache_info`, and `clear_caches`.
+- Added lazy iterable `chunked`.
+- Added ordered thread-pool `parallel_map` for I/O-bound tasks and process-pool `process_map` for picklable CPU-bound tasks.
+- Injected the full Performance Engine public API into `.pyi` globals with no imports.
+- Exposed the same APIs through the single standard-Python import: `import pyinchant`.
+- Added tests, a complete usage guide, and `examples/performance.pyi`.
+- No C++ kernel was added in this phase: profiling and orchestration are Python-level capabilities, while existing native kernels remain the measured low-level acceleration layer. Future C++ optimization must be benchmark-driven.
+- CI has not yet been confirmed for this increment.
