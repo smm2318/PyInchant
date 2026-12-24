@@ -34,6 +34,8 @@ from pyinchant.runtime.native import (
     native_available,
     native_backend,
     sum_ints,
+    sum_reals,
+    dot_product_reals,
     vector_mean,
     vector_variance,
 )
@@ -47,6 +49,8 @@ native = SimpleNamespace(
     available=native_available,
     backend=native_backend,
     sum_ints=sum_ints,
+    sum_reals=sum_reals,
+    dot_product_reals=dot_product_reals,
     dot_product=dot_product,
     vector_mean=vector_mean,
     vector_variance=vector_variance,
@@ -80,6 +84,8 @@ __all__ = sorted(
         "pjson",
         "performance",
         "sum_ints",
+        "sum_reals",
+        "dot_product_reals",
         "vector_mean",
         "vector_variance",
     }
