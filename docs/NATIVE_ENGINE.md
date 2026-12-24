@@ -8,37 +8,43 @@ implemented in native code.
 
 - Native language: C++17.
 - Python integration: CPython C API.
-- Extension module: \`pyinchant._native\`.
-- Python facade: \`pyinchant.runtime.native\`.
-- Native operations: \`sum_ints(values)\` and \`dot_product(left, right)\`.
+- Extension module: `pyinchant._native`.
+- Python facade: `pyinchant.runtime.native`.
+- Integer vector operations: `sum_ints(values)` and `dot_product(left, right)`.
+- Matrix operations: `matrix_add(left, right)`, `matrix_multiply(left, right)`,
+  and `matrix_transpose(matrix)`.
 - Build behavior: the extension is optional. If a C++ compiler is unavailable
-  or the extension cannot be built, installation continues and Python
-  implementations remain available.
+  or the extension cannot be built, Python implementations remain available.
 
 ## Import-free .pyi API
 
 PyInchant injects its built-ins into the execution namespace. User programs do
 not need to import PyInchant modules:
 
-\`\`\`python
+```python
 print(sum_ints([10, 20, 30]))
 print(dot_product([1, 2, 3], [4, 5, 6]))
-print(native.backend())
-\`\`\`
-
-The explicit Python facade is an implementation API for testing and integration;
-it is not required in ordinary .pyi source files.
+print(matrix_add([[1, 2]], [[3, 4]]))
+print(matrix_multiply([[1, 2]], [[3], [4]]))
+print(matrix_transpose([[1, 2, 3], [4, 5, 6]]))
+```
 
 ## Numeric behavior and safety
 
-Both operations accept integer iterables. The C++ kernels use signed 64-bit
-integers and check addition and multiplication overflow. The Python facade
-falls back to Python's arbitrary-precision integers when inputs or intermediate
-results exceed the native range. Dot-product inputs must have equal lengths.
+The native integer kernels use signed 64-bit values and check addition and
+multiplication overflow before performing operations. The Python facade falls
+back to Python's arbitrary-precision integers when inputs or intermediate
+results exceed the native range.
 
-The extension converts Python sequences while holding the GIL, then releases
-the GIL for the native arithmetic loops. This keeps Python object access safe
-while allowing other Python threads to run during the numeric kernel.
+Matrix inputs must be non-empty rectangular matrices containing integers.
+Addition requires identical shapes. Multiplication requires the left matrix's
+column count to equal the right matrix's row count. Transpose accepts any
+non-empty rectangular matrix. Invalid shapes raise `ValueError`; non-integer
+elements raise `TypeError`.
+
+The extension converts Python objects while holding the GIL, then releases the
+GIL during native arithmetic and transpose loops. Python object creation
+happens after reacquiring the GIL.
 
 ## Design rules
 
@@ -51,7 +57,7 @@ while allowing other Python threads to run during the numeric kernel.
 
 ## Current limitations
 
-This is a small native numeric kernel, not a general-purpose compiler or
-automatic Python-to-C++ translator. The extension currently accelerates two
-integer operations; broader acceleration requires benchmarks and additional
-cross-platform tests.
+This is a focused numeric engine, not a general-purpose compiler or automatic
+Python-to-C++ translator. Matrix operations currently support integer matrices;
+floating-point, complex, sparse, and GPU matrix backends are not implemented.
+Performance claims require benchmarks on supported platforms.
