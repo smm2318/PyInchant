@@ -26,7 +26,8 @@ dependencies = []
 dev = ["pytest>=8.0", "build>=1.2", "ruff>=0.6"]
 
 [project.scripts]
-pyinchant = "pyinchant.cli:main"\npyinchant-installer = "pyinchant.installer.cli:main"
+pyinchant = "pyinchant.cli:main"
+pyinchant-installer = "pyinchant.installer.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pyinchant*"]
