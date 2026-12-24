@@ -110,6 +110,48 @@ def dot_product(left, right) -> int:
     return sum(a * b for a, b in zip(left_values, right_values))
 
 
+
+def matrix_determinant(matrix) -> int:
+    """Return the exact determinant of a square integer matrix."""
+    values = _matrix_values(matrix, "matrix")
+    size = len(values)
+    if len(values[0]) != size:
+        raise ValueError("matrix_determinant requires a square matrix")
+    if _native is not None and _matrix_fits_int64(values):
+        try:
+            return _native.matrix_determinant(values)
+        except OverflowError:
+            pass
+    if size == 1:
+        return values[0][0]
+
+    # Fraction-free Bareiss elimination keeps every intermediate exact.
+    work = [row[:] for row in values]
+    previous_pivot = 1
+    sign = 1
+    for pivot_index in range(size - 1):
+        pivot_row = next(
+            (row for row in range(pivot_index, size) if work[row][pivot_index] != 0),
+            None,
+        )
+        if pivot_row is None:
+            return 0
+        if pivot_row != pivot_index:
+            work[pivot_index], work[pivot_row] = work[pivot_row], work[pivot_index]
+            sign = -sign
+        pivot = work[pivot_index][pivot_index]
+        for row in range(pivot_index + 1, size):
+            for column in range(pivot_index + 1, size):
+                numerator = (
+                    work[row][column] * pivot
+                    - work[row][pivot_index] * work[pivot_index][column]
+                )
+                work[row][column] = numerator // previous_pivot
+            work[row][pivot_index] = 0
+        previous_pivot = pivot
+    return sign * work[-1][-1]
+
+
 def matrix_add(left, right) -> list[list[int]]:
     """Add equal-shaped integer matrices."""
     left_values = _matrix_values(left, "left matrix")
@@ -161,6 +203,7 @@ __all__ = [
     "sum_ints",
     "dot_product",
     "matrix_add",
+    "matrix_determinant",
     "matrix_multiply",
     "matrix_transpose",
 ]
