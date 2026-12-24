@@ -49,3 +49,10 @@ def test_import_free_namespace(tmp_path,capsys):
     out=capsys.readouterr().out.splitlines()
     assert out[:3]==["6","True","4.0"]
     assert float(out[3])==pytest.approx(math.pi)
+
+def test_median_large_integers():
+    huge = 10**400
+    assert mathx.median([huge, huge + 2, huge + 1]) == huge + 1
+
+def test_median_even_count():
+    assert mathx.median([1, 4, 2, 3]) == 2.5
