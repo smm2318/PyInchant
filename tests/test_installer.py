@@ -1,8 +1,17 @@
 from pathlib import Path
+import tomllib
 
 import pytest
 
 from pyinchant.installer import core
+
+
+def test_project_metadata_is_valid_toml() -> None:
+    root = Path(__file__).resolve().parents[1]
+    with (root / "pyproject.toml").open("rb") as project_file:
+        data = tomllib.load(project_file)
+    assert data["project"]["scripts"]["pyinchant"] == "pyinchant.cli:main"
+    assert data["project"]["scripts"]["pyinchant-installer"] == "pyinchant.installer.cli:main"
 
 
 def test_validate_source_accepts_repository_root() -> None:
@@ -17,6 +26,7 @@ def test_validate_source_rejects_missing_project_file(tmp_path: Path) -> None:
 
 def test_validate_source_rejects_missing_package(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\nname='sample'\n", encoding="utf-8")
+    (tmp_path / "pyinchant").mkdir()
     with pytest.raises(FileNotFoundError, match="pyinchant package"):
         core.validate_source(tmp_path)
 
@@ -41,7 +51,10 @@ def test_install_from_source_supports_user_site(monkeypatch, tmp_path: Path) -> 
     (tmp_path / "pyproject.toml").write_text("[project]\nname='sample'\n", encoding="utf-8")
     (tmp_path / "pyinchant").mkdir()
     captured = []
-    monkeypatch.setattr(core, "_run", lambda command: captured.extend(command) or core.InstallationResult(tuple(command), 0, ""))
+    monkeypatch.setattr(
+        core, "_run",
+        lambda command: captured.extend(command) or core.InstallationResult(tuple(command), 0, ""),
+    )
     core.install_from_source(tmp_path, user=True)
     assert "--user" in captured
 
