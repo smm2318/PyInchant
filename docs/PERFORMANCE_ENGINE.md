@@ -101,6 +101,21 @@ with pyinchant.Timer("calculation") as timer:
 print(timer.elapsed, answer)
 ```
 
+## Native numeric fast paths
+
+`fast_sum(values)` and `fast_dot(left, right)` route finite real-number
+workloads through optional C++17 kernels when the extension is built. The native
+loops use Neumaier compensated summation and release the GIL while processing
+their converted numeric buffers. If the extension is unavailable, the Python
+facade falls back to `math.fsum`. These functions do not promise to outperform
+every Python workload: input conversion and native-call overhead can dominate
+small inputs, so benchmark representative data on the target machine.
+
+```python
+print(fast_sum([1e16, 1.0, -1e16]))  # preserves the small middle term
+print(fast_dot([1.5, 2.0], [2.0, 3.0]))
+```
+
 ## Current boundaries
 
 - This engine measures and organizes execution; it does not automatically
