@@ -28,7 +28,19 @@ from pyinchant.runtime.native import (
 
 def build_namespace(source_path: str | Path) -> dict[str, Any]:
     """Build the globals dictionary supplied to a .pyi program."""
-    native = SimpleNamespace(backend=native_backend)
+    native = SimpleNamespace(
+        backend=native_backend,
+        sum_ints=sum_ints,
+        sum_reals=sum_reals,
+        dot_product=dot_product,
+        dot_product_reals=dot_product_reals,
+        vector_mean=vector_mean,
+        vector_variance=vector_variance,
+        matrix_add=matrix_add,
+        matrix_determinant=matrix_determinant,
+        matrix_multiply=matrix_multiply,
+        matrix_transpose=matrix_transpose,
+    )
     math_api = {name: getattr(mathx_module, name) for name in mathx_module.__all__}
     return {
         "__name__": "__main__",
