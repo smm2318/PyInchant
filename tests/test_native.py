@@ -125,9 +125,9 @@ def test_native_matrix_builtins_are_available_without_import(tmp_path, capsys) -
     from pyinchant.runtime import execute_source
 
     source = (
-        "print(matrix_add([[1, 2]], [[3, 4]]))\\n"
-        "print(matrix_multiply([[1, 2]], [[3], [4]]))\\n"
-        "print(matrix_transpose([[1, 2, 3], [4, 5, 6]]))\\n"
+        "print(matrix_add([[1, 2]], [[3, 4]]))\n"
+        "print(matrix_multiply([[1, 2]], [[3], [4]]))\n"
+        "print(matrix_transpose([[1, 2, 3], [4, 5, 6]]))\n"
     )
     execute_source(source, str(tmp_path / "matrix_builtins.pyi"))
     assert capsys.readouterr().out.splitlines() == [
@@ -164,8 +164,8 @@ def test_statistics_builtins_are_available_without_import(tmp_path, capsys) -> N
     from pyinchant.runtime import execute_source
 
     execute_source(
-        "print(vector_mean([1, 2, 3, 4]))\\n"
-        "print(vector_variance([2, 4, 4, 4, 5, 5, 7, 9]))\\n",
+        "print(vector_mean([1, 2, 3, 4]))\n"
+        "print(vector_variance([2, 4, 4, 4, 5, 5, 7, 9]))\n",
         str(tmp_path / "statistics.pyi"),
     )
     output = capsys.readouterr().out.splitlines()
@@ -207,7 +207,7 @@ def test_matrix_determinant_is_available_without_import(tmp_path, capsys) -> Non
     from pyinchant.runtime import execute_source
 
     execute_source(
-        "print(matrix_determinant([[1, 2], [3, 4]]))\\n",
+        "print(matrix_determinant([[1, 2], [3, 4]]))\n",
         str(tmp_path / "determinant.pyi"),
     )
     assert capsys.readouterr().out.strip() == "-2"
