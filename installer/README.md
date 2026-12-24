@@ -1,5 +1,21 @@
-# Installer
+# PyInchant Installer
 
-The installer will provide both CLI and GUI experiences for Windows, Linux, and macOS.
+The custom desktop and CLI installer are implemented in
+[pyinchant/installer](../pyinchant/installer/README.md).
 
-M0 only reserves this area. Installation workflows, platform packages, signing, updates, and uninstall behavior are planned for M1.
+From the repository root, launch the purple GUI with:
+
+```bash
+python -m pyinchant.installer gui
+```
+
+CLI preview:
+
+```bash
+python -m pyinchant.installer status
+python -m pyinchant.installer install .
+python -m pyinchant.installer uninstall
+```
+
+This first preview installs from a local checkout into the Python interpreter
+used to launch it. PyInchant is not published on PyPI yet.
