@@ -211,3 +211,31 @@ def test_matrix_determinant_is_available_without_import(tmp_path, capsys) -> Non
         str(tmp_path / "determinant.pyi"),
     )
     assert capsys.readouterr().out.strip() == "-2"
+
+
+def test_sum_reals_uses_compensated_precision():
+    from pyinchant.runtime.native import sum_reals
+
+    assert sum_reals([1e16, 1.0, -1e16]) == pytest.approx(1.0)
+
+
+def test_dot_product_reals_computes_products():
+    from pyinchant.runtime.native import dot_product_reals
+
+    assert dot_product_reals([1.5, 2.0], [2.0, 3.0]) == pytest.approx(9.0)
+
+
+def test_dot_product_reals_requires_equal_lengths():
+    from pyinchant.runtime.native import dot_product_reals
+
+    with pytest.raises(ValueError, match="equal lengths"):
+        dot_product_reals([1.0], [1.0, 2.0])
+
+
+def test_real_kernels_reject_boolean_and_non_finite_values():
+    from pyinchant.runtime.native import dot_product_reals, sum_reals
+
+    with pytest.raises(TypeError):
+        sum_reals([True, 1.0])
+    with pytest.raises(ValueError, match="finite"):
+        dot_product_reals([1.0], [float("inf")])
