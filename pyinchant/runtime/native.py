@@ -14,6 +14,36 @@ _INT64_MIN = -(2**63)
 _INT64_MAX = 2**63 - 1
 
 
+
+def gcd_ints(left: int, right: int) -> int:
+    """Greatest common divisor with an optional C++ int64 fast path."""
+    if not isinstance(left, int) or isinstance(left, bool) or not isinstance(right, int) or isinstance(right, bool):
+        raise TypeError("gcd_ints accepts integers only")
+    if _native is not None and _INT64_MIN <= left <= _INT64_MAX and _INT64_MIN <= right <= _INT64_MAX:
+        return _native.gcd_ints(left, right)
+    return math.gcd(left, right)
+
+
+def is_prime_fast(value: int) -> bool:
+    """Primality test with an optional C++ int64 fast path."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError("is_prime requires an integer")
+    if _native is not None and _INT64_MIN <= value <= _INT64_MAX:
+        return _native.is_prime(value)
+    if value < 2:
+        return False
+    if value in (2, 3):
+        return True
+    if value % 2 == 0 or value % 3 == 0:
+        return False
+    divisor = 5
+    while divisor <= value // divisor:
+        if value % divisor == 0 or value % (divisor + 2) == 0:
+            return False
+        divisor += 6
+    return True
+
+
 def native_available() -> bool:
     """Return whether the compiled C++ extension is available."""
     return _native is not None
@@ -196,6 +226,8 @@ def matrix_multiply(left, right) -> list[list[int]]:
 
 
 __all__ = [
+    "gcd_ints",
+    "is_prime_fast",
     "native_available",
     "native_backend",
     "vector_mean",
