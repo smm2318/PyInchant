@@ -56,3 +56,12 @@ def test_dot_product_requires_equal_lengths() -> None:
 def test_dot_product_rejects_non_integer_values() -> None:
     with pytest.raises(TypeError, match="integers"):
         dot_product([1], [1.5])
+
+
+
+def test_dot_product_is_available_in_pyi_without_import(tmp_path, capsys) -> None:
+    from pyinchant.runtime import execute_source
+
+    source = "print(dot_product([1, 2, 3], [4, 5, 6]))\n"
+    execute_source(source, str(tmp_path / "native_builtin.pyi"))
+    assert capsys.readouterr().out.strip() == "32"
