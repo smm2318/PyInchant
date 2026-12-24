@@ -16,6 +16,8 @@ from pyinchant.runtime.native import (
     matrix_transpose,
     native_backend,
     sum_ints,
+    vector_mean,
+    vector_variance,
 )
 
 
@@ -31,6 +33,8 @@ def build_namespace(source_path: str | Path) -> dict[str, Any]:
         "native": native,
         "pjson": pjson_module,
         "sum_ints": sum_ints,
+        "vector_mean": vector_mean,
+        "vector_variance": vector_variance,
         "dot_product": dot_product,
         "matrix_add": matrix_add,
         "matrix_multiply": matrix_multiply,
