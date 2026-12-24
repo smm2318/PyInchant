@@ -26,6 +26,7 @@ def test_validate_source_rejects_missing_project_file(tmp_path: Path) -> None:
 
 def test_validate_source_rejects_missing_package(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[project]\nname='sample'\n", encoding="utf-8")
+    (tmp_path / "pyinchant").mkdir()
     with pytest.raises(FileNotFoundError, match="pyinchant package"):
         core.validate_source(tmp_path)
 
