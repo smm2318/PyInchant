@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math as _m
 from collections import Counter
+from statistics import median as _median
 from itertools import combinations as _comb, permutations as _perm
 from pyinchant.runtime.native import gcd_ints as _native_gcd, is_prime_fast as _native_is_prime
 
@@ -11,7 +12,7 @@ def _vals(xs, name="values"):
     xs=list(xs)
     if not xs: raise ValueError(f"{name} must not be empty")
     if any(isinstance(x,bool) or not isinstance(x,(int,float)) for x in xs): raise TypeError(f"{name} must contain real numbers")
-    if any(not _m.isfinite(float(x)) for x in xs): raise ValueError(f"{name} must be finite")
+    if any(isinstance(x, float) and not _m.isfinite(x) for x in xs): raise ValueError(f"{name} must be finite")
     return xs
 
 def _mat(a, name="matrix"):
@@ -107,7 +108,7 @@ def permutations(xs,r=None):return list(_perm(xs,r))
 def total(xs):return sum(_vals(xs))
 def mean(xs):
     v=_vals(xs);return _m.fsum(v)/len(v)
-def median(xs):return _m.median(_vals(xs))
+def median(xs):return _median(_vals(xs))
 def modes(xs):
     c=Counter(_vals(xs));m=max(c.values());return [x for x,n in c.items() if n==m]
 def mode(xs):
