@@ -60,7 +60,7 @@ Last updated: 2026-12-24
 ## Milestones
 
 - M0 — Project Foundation: in progress
-- M1 — Installer: not started
+- M1 — Installer: in progress (custom Tkinter GUI and CLI preview implemented)
 - M2 — Core & Runtime: in progress (initial import-free namespace and PJSON v1 support implemented)
 - M3 — Compiler: not started
 - M4 — Package System: not started
@@ -84,7 +84,7 @@ Last updated: 2026-12-24
 - PJSON v1 envelope, parser, serializer, and limited schema validator
 - PJSON v1 format documentation and tests
 - Native engine architecture documentation
-- GitHub Actions test matrix for Python 3.11–3.13 on Ubuntu, Windows, and macOS
+- Custom cross-platform Tkinter installer GUI with purple PyInchant identity, source-folder picker, progress indicator, status check, install and uninstall actions\n- Installer CLI for local-source install, status, uninstall, and GUI launch\n- Installer core validates source checkouts and installs into the active Python interpreter\n- Installer documentation and focused tests\n- GitHub Actions test matrix for Python 3.11–3.13 on Ubuntu, Windows, and macOS
 
 ## Important limitations
 
@@ -93,7 +93,7 @@ Last updated: 2026-12-24
 - PJSON validation implements only the documented v1 subset; it is not full JSON Schema.
 - The 16 capability engines are planned; they are not implemented yet.
 - The native extension currently accelerates integer vector and matrix operations; it is not a general accelerator.
-- The C++ extension and cross-platform builds still require complete CI verification.
+- The C++ extension and cross-platform builds still require complete CI verification.\n- The installer GUI requires a Python build with Tk support; it is a source-run preview, not yet a signed standalone installer executable.
 
 ## Next steps
 
@@ -102,5 +102,5 @@ Last updated: 2026-12-24
 3. Expand PJSON only through explicitly specified, backward-compatible additions.
 4. Benchmark the C++ numeric kernels against their Python fallbacks and expand only where measurements justify it.
 5. Benchmark the vector and matrix kernels against their Python fallbacks on supported platforms.
-6. Start M1 installer architecture and installation lifecycle.
+6. Package and test the installer on Windows, Linux, and macOS; then add release artifacts.
 7. Start M3 compiler work after runtime contracts are stable.
