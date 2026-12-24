@@ -25,6 +25,14 @@ Last updated: 2026-12-24
 - Do not advertise planned engines as implemented.
 - Work directly on main; do not introduce extra branches or pull-request workflows.
 
+## Data format decisions
+
+- Standard JSON support is required.
+- .pjson is the planned PyInchant-specific extended data format.
+- Its intended direction includes richer metadata and schema support.
+- Exact syntax and validation semantics remain to be specified before implementation.
+- PJSON must retain a clear interoperability path to standard JSON.
+
 ## Planned capability engines
 
 1. Advanced Math
@@ -42,13 +50,13 @@ Last updated: 2026-12-24
 13. Data
 14. Plugins
 15. Logging & Monitoring
-16. Web & Data Formats (JSON, optional .pjson, HTML, CSS)
+16. Web & Data Formats (JSON, .pjson, HTML, CSS)
 
 ## Milestones
 
 - M0 — Project Foundation: in progress
 - M1 — Installer: not started
-- M2 — Core & Runtime: not started
+- M2 — Core & Runtime: in progress (initial import-free namespace implemented)
 - M3 — Compiler: not started
 - M4 — Package System: not started
 - M5 — Extended Python and capability engines: not started
@@ -64,6 +72,8 @@ Last updated: 2026-12-24
 - Initial tests for package, CLI, source execution, project creation, and native API fallback
 - Optional C++17 extension using the CPython C API
 - Python-facing native API with automatic Python fallback
+- Runtime namespace injection for .pyi programs, with no PyInchant imports required in user source
+- Initial runtime built-ins: sum_ints(...), math, and native.backend()
 - Native engine architecture documentation
 - GitHub Actions test matrix for Python 3.11–3.13 on Ubuntu, Windows, and macOS
 
@@ -72,13 +82,15 @@ Last updated: 2026-12-24
 - The .pyi runner currently accepts Python-compatible syntax only.
 - The extended-language compiler does not exist yet.
 - The 16 capability engines are planned; they are not implemented yet.
+- PJSON syntax and schema-validation semantics are not implemented or finalized yet.
 - The native extension currently demonstrates the integration boundary with one small integer-summing operation; it is not a general accelerator.
-- The C++ extension and cross-platform builds still require successful CI verification.
+- The C++ extension and cross-platform builds still require complete CI verification.
 
 ## Next steps
 
-1. Verify GitHub Actions on the latest main commit and fix any failures.
+1. Verify the import-free runtime namespace on the full CI matrix.
 2. Complete M0 with cross-platform quality checks and repository structure review.
-3. Start M1 by designing the installer architecture and installation lifecycle.
-4. Expand M2 runtime built-ins while keeping native acceleration optional.
-5. Start M3 compiler work after runtime contracts are stable.
+3. Specify the .pjson v1 syntax and schema-validation contract, then implement it with JSON interoperability.
+4. Continue M2 runtime built-ins while keeping native acceleration optional.
+5. Start M1 installer architecture and installation lifecycle.
+6. Start M3 compiler work after runtime contracts are stable.
