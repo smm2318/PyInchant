@@ -309,5 +309,5 @@ def erf(x):return _m.erf(x)
 def fsum(xs):return _m.fsum(xs)
 def product(xs):return _m.prod(xs)
 
-__all__=[name for name,value in globals().copy().items() if not name.startswith("_") and callable(value)]
+__all__=[name for name,value in globals().copy().items() if not name.startswith("_") and callable(value) and getattr(value,"__module__",None)==__name__]
 __all__ += ["PI","TAU","E","PHI","INF","NAN"]
