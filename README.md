@@ -14,6 +14,8 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 - **Simple by default:** Powerful features should have short, discoverable APIs.
 - **No mandatory imports for built-ins:** PyInchant's own runtime will expose its built-in capabilities without repetitive imports. Optional and third-party packages remain explicitly installable.
 - **Progressive loading:** Heavy engines should load only when needed.
+- **Hybrid implementation:** Keep APIs and orchestration in Python; use optional C/C++ extensions for measured performance-critical work.
+- **Safe fallback:** Native extensions are optional and have Python implementations as fallbacks.
 - **Python compatibility:** Preserve access to the Python ecosystem and avoid needless reinvention.
 - **Cross-platform:** Target Windows, Linux, and macOS.
 - **Transparent behavior:** Optimizations must preserve program behavior; conversions must report unsupported or lossy constructs.
@@ -24,11 +26,18 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 |---|---|
 | Project type | Hybrid framework + runtime |
 | Source format | Extended Python using `.pyi` |
+| Native implementation | Python first, optional C/C++ extensions |
 | Installer | CLI + GUI |
 | Package ecosystem | pip / PyPI compatibility |
 | Platforms | Windows, Linux, macOS |
 | Repository | Public |
 | Main development branch | `main` |
+
+## Native engine bootstrap
+
+The first optional native module is written in C++17 and connects through the CPython C API. Its Python-facing interface remains available when the extension cannot be compiled.
+
+See [Native Engine Architecture](docs/NATIVE_ENGINE.md) for implementation details and current limitations.
 
 ## Planned capability areas
 
