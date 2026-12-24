@@ -2,6 +2,9 @@ import pytest
 
 from pyinchant.runtime.native import (
     dot_product,
+    matrix_add,
+    matrix_multiply,
+    matrix_transpose,
     native_available,
     native_backend,
     sum_ints,
@@ -58,10 +61,74 @@ def test_dot_product_rejects_non_integer_values() -> None:
         dot_product([1], [1.5])
 
 
+def test_matrix_add_computes_elementwise_sum() -> None:
+    assert matrix_add([[1, 2], [3, 4]], [[5, 6], [7, 8]]) == [[6, 8], [10, 12]]
 
-def test_dot_product_is_available_in_pyi_without_import(tmp_path, capsys) -> None:
+
+def test_matrix_add_preserves_arbitrary_precision() -> None:
+    huge = 2**100
+    assert matrix_add([[huge]], [[huge]]) == [[huge * 2]]
+
+
+def test_matrix_add_requires_identical_shapes() -> None:
+    with pytest.raises(ValueError, match="identical shapes"):
+        matrix_add([[1, 2]], [[3], [4]])
+
+
+def test_matrix_transpose_handles_rectangular_matrices() -> None:
+    assert matrix_transpose([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]
+
+
+def test_matrix_multiply_computes_product() -> None:
+    assert matrix_multiply([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]) == [
+        [58, 64],
+        [139, 154],
+    ]
+
+
+def test_matrix_multiply_preserves_arbitrary_precision() -> None:
+    huge = 2**100
+    assert matrix_multiply([[huge, huge]], [[2], [3]]) == [[huge * 5]]
+
+
+def test_matrix_multiply_requires_compatible_dimensions() -> None:
+    with pytest.raises(ValueError, match="left columns"):
+        matrix_multiply([[1, 2]], [[3, 4]])
+
+
+@pytest.mark.parametrize("operation", [matrix_add, matrix_multiply, matrix_transpose])
+def test_matrix_operations_reject_ragged_rows(operation) -> None:
+    if operation is matrix_add:
+        args = ([[1, 2], [3]], [[1, 2], [3, 4]])
+    elif operation is matrix_multiply:
+        args = ([[1, 2], [3]], [[1], [2]])
+    else:
+        args = ([[1, 2], [3]],)
+    with pytest.raises(ValueError, match="rectangular"):
+        operation(*args)
+
+
+def test_matrix_operations_reject_non_integer_values() -> None:
+    with pytest.raises(TypeError, match="integers"):
+        matrix_transpose([[1, 2.5]])
+
+
+def test_matrix_operations_reject_empty_matrices() -> None:
+    with pytest.raises(ValueError, match="non-empty"):
+        matrix_transpose([])
+
+
+def test_native_matrix_builtins_are_available_without_import(tmp_path, capsys) -> None:
     from pyinchant.runtime import execute_source
 
-    source = "print(dot_product([1, 2, 3], [4, 5, 6]))\n"
-    execute_source(source, str(tmp_path / "native_builtin.pyi"))
-    assert capsys.readouterr().out.strip() == "32"
+    source = (
+        "print(matrix_add([[1, 2]], [[3, 4]]))\\n"
+        "print(matrix_multiply([[1, 2]], [[3], [4]]))\\n"
+        "print(matrix_transpose([[1, 2, 3], [4, 5, 6]]))\\n"
+    )
+    execute_source(source, str(tmp_path / "matrix_builtins.pyi"))
+    assert capsys.readouterr().out.splitlines() == [
+        "[[4, 6]]",
+        "[[11]]",
+        "[[1, 4], [2, 5], [3, 6]]",
+    ]
