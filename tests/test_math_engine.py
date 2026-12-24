@@ -44,7 +44,7 @@ def test_geometry_and_constants():
 
 def test_import_free_namespace(tmp_path,capsys):
     from pyinchant.runtime import execute_source
-    execute_source("print(gcd(48,18))\\nprint(is_prime(29))\\nprint(mean([2,4,6]))\\nprint(circle_area(1))\\n",str(tmp_path/"math.pyi"))
+    execute_source("print(gcd(48,18))\nprint(is_prime(29))\nprint(mean([2,4,6]))\nprint(circle_area(1))\n",str(tmp_path/"math.pyi"))
     out=capsys.readouterr().out.splitlines()
     assert out[:3]==["6","True","4.0"]
     assert float(out[3])==pytest.approx(math.pi)
