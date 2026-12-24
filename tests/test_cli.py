@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from pyinchant.cli import main
+from pyinchant.runtime import native_backend
 
 
 def test_version_command(capsys) -> None:
@@ -17,6 +18,21 @@ def test_run_python_compatible_pyi(tmp_path: Path, capsys) -> None:
     source.write_text('print("hello")' + chr(10), encoding="utf-8")
     assert main(["run", str(source)]) == 0
     assert capsys.readouterr().out.strip() == "hello"
+
+
+def test_pyi_gets_runtime_builtins_without_imports(tmp_path: Path, capsys) -> None:
+    source = tmp_path / "builtins.pyi"
+    source.write_text(
+        "print(sum_ints([10, 20, 30]))\n"
+        "print(math.sqrt(144))\n"
+        "print(native.backend())\n",
+        encoding="utf-8",
+    )
+
+    assert main(["run", str(source)]) == 0
+
+    output = capsys.readouterr().out.splitlines()
+    assert output == ["60", "12.0", native_backend()]
 
 
 def test_run_rejects_missing_file(tmp_path: Path) -> None:
