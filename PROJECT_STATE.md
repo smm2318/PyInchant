@@ -146,3 +146,15 @@ Last updated: 2026-12-24
 - Symbolic algebra, arbitrary-precision decimal/complex matrices, FFT, GPU arrays, differential equations and optimization remain future extensions.
 
 - Added optional C++17 GCD and signed-int64 primality kernels, exposed through the Python facade with arbitrary-precision fallback and used by mathx.gcd/is_prime.
+
+
+## Public one-import API — 2026-12-24
+
+- Added a public package-level API so ordinary `.py` users need only `import pyinchant`.
+- Exposed the Advanced Math API directly as `pyinchant.gcd(...)`, `pyinchant.mean(...)`, and the other documented math functions/constants.
+- Exposed grouped namespaces: `pyinchant.mathx`, `pyinchant.pjson`, `pyinchant.json`, `pyinchant.math`, and `pyinchant.native`.
+- Exposed native-backed operations at package level and under `pyinchant.native`, without exposing C++ implementation imports to users.
+- Kept the `.pyi` experience unchanged: PyInchant runtime capabilities remain automatically injected with zero imports.
+- Added regression tests for the one-import API, grouped namespaces, native facade, and package-level operations.
+- Updated README with a dedicated standard-`.py` quickstart.
+- CI execution is required before calling this API fully verified.
