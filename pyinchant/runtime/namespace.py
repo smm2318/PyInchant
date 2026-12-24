@@ -9,7 +9,14 @@ from types import SimpleNamespace
 from typing import Any
 
 from pyinchant.runtime import pjson as pjson_module
-from pyinchant.runtime.native import (\n    dot_product,\n    matrix_add,\n    matrix_multiply,\n    matrix_transpose,\n    native_backend,\n    sum_ints,\n)
+from pyinchant.runtime.native import (
+    dot_product,
+    matrix_add,
+    matrix_multiply,
+    matrix_transpose,
+    native_backend,
+    sum_ints,
+)
 
 
 def build_namespace(source_path: str | Path) -> dict[str, Any]:
@@ -24,7 +31,10 @@ def build_namespace(source_path: str | Path) -> dict[str, Any]:
         "native": native,
         "pjson": pjson_module,
         "sum_ints": sum_ints,
-        "dot_product": dot_product,\n        "matrix_add": matrix_add,\n        "matrix_multiply": matrix_multiply,\n        "matrix_transpose": matrix_transpose,
+        "dot_product": dot_product,
+        "matrix_add": matrix_add,
+        "matrix_multiply": matrix_multiply,
+        "matrix_transpose": matrix_transpose,
     }
 
 
