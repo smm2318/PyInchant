@@ -1,5 +1,5 @@
-"""Runtime package.
+"""PyInchant runtime public interface."""
 
-M0 provides a minimal Python-compatible execution path through the CLI.
-The built-in namespace and extended-language runtime are planned for M2/M3.
-"""
+from pyinchant.runtime.native import native_available, native_backend, sum_ints
+
+__all__ = ["native_available", "native_backend", "sum_ints"]
