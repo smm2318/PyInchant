@@ -8,6 +8,10 @@ except ImportError:
     _native = None
 
 
+_INT64_MIN = -(2**63)
+_INT64_MAX = 2**63 - 1
+
+
 def native_available() -> bool:
     """Return whether the compiled C++ extension is available."""
     return _native is not None
@@ -18,24 +22,48 @@ def native_backend() -> str:
     return "c++" if native_available() else "python"
 
 
-def sum_ints(values) -> int:
-    """Sum integers, using C++ when available and Python otherwise.
-
-    The native implementation uses signed 64-bit integers. Values outside
-    that range transparently use Python's arbitrary-precision integer sum.
-    """
+def _integer_values(values, argument_name: str) -> list[int]:
     items = list(values)
     if any(not isinstance(value, int) for value in items):
-        raise TypeError("sum_ints only accepts integers")
+        raise TypeError(f"{argument_name} only accepts integers")
+    return items
 
-    if _native is not None and all(-(2**63) <= value < 2**63 for value in items):
+
+def _fits_int64(values: list[int]) -> bool:
+    return all(_INT64_MIN <= value <= _INT64_MAX for value in values)
+
+
+def sum_ints(values) -> int:
+    """Sum integers, using C++ when available and Python otherwise."""
+    items = _integer_values(values, "sum_ints")
+    if _native is not None and _fits_int64(items):
         try:
             return _native.sum_ints(items)
         except OverflowError:
-            # Preserve Python's arbitrary-precision integer behavior.
             pass
-
     return sum(items)
 
 
-__all__ = ["native_available", "native_backend", "sum_ints"]
+def dot_product(left, right) -> int:
+    """Return the integer dot product, preserving Python's big-int semantics."""
+    left_values = _integer_values(left, "dot_product")
+    right_values = _integer_values(right, "dot_product")
+
+    if len(left_values) != len(right_values):
+        raise ValueError("dot_product inputs must have equal lengths")
+
+    if _native is not None and _fits_int64(left_values) and _fits_int64(right_values):
+        try:
+            return _native.dot_product(left_values, right_values)
+        except OverflowError:
+            pass
+
+    return sum(a * b for a, b in zip(left_values, right_values))
+
+
+__all__ = [
+    "native_available",
+    "native_backend",
+    "sum_ints",
+    "dot_product",
+]
