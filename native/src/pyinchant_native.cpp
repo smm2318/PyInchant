@@ -372,7 +372,47 @@ PyObject* native_matrix_multiply(PyObject*, PyObject* args) {
     return matrix_to_python(result);
 }
 
+
+PyObject* native_gcd_ints(PyObject*, PyObject* args) {
+    long long left = 0, right = 0;
+    if (!PyArg_ParseTuple(args, "LL:gcd_ints", &left, &right)) return nullptr;
+    auto magnitude = [](long long value) -> std::uint64_t {
+        return value < 0
+            ? static_cast<std::uint64_t>(-(value + 1)) + 1
+            : static_cast<std::uint64_t>(value);
+    };
+    std::uint64_t a = magnitude(left), b = magnitude(right);
+    while (b != 0) {
+        const std::uint64_t remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return PyLong_FromUnsignedLongLong(static_cast<unsigned long long>(a));
+}
+
+PyObject* native_is_prime(PyObject*, PyObject* args) {
+    long long input = 0;
+    if (!PyArg_ParseTuple(args, "L:is_prime", &input)) return nullptr;
+    if (input < 2) Py_RETURN_FALSE;
+    const std::uint64_t n = static_cast<std::uint64_t>(input);
+    if (n == 2 || n == 3) Py_RETURN_TRUE;
+    if (n % 2 == 0 || n % 3 == 0) Py_RETURN_FALSE;
+    bool prime = true;
+    Py_BEGIN_ALLOW_THREADS
+    for (std::uint64_t divisor = 5; divisor <= n / divisor; divisor += 6) {
+        if (n % divisor == 0 || n % (divisor + 2) == 0) {
+            prime = false;
+            break;
+        }
+    }
+    Py_END_ALLOW_THREADS
+    if (prime) Py_RETURN_TRUE;
+    Py_RETURN_FALSE;
+}
+
 PyMethodDef methods[] = {
+    {"gcd_ints", native_gcd_ints, METH_VARARGS, "Compute the greatest common divisor of two int64 values."},
+    {"is_prime", native_is_prime, METH_VARARGS, "Test primality for a signed int64 value."},
     {"vector_mean", native_vector_mean, METH_VARARGS, "Compute the arithmetic mean of real values."},
     {"vector_variance", native_vector_variance, METH_VARARGS, "Compute population variance using Welford’s algorithm."},
     {"sum_ints", native_sum_ints, METH_VARARGS, "Sum integers using the native C++ engine."},
