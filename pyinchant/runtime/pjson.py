@@ -36,19 +36,23 @@ def _is_type(value: Any, expected: str) -> bool:
 
 
 def _validate_value(value: Any, schema: dict[str, Any], path: str, errors: list[str]) -> None:
-    expected = schema.get("type")
     allowed_types = {"object", "array", "string", "integer", "number", "boolean", "null"}
+    expected = schema.get("type")
 
     if expected is not None:
-        if expected not in allowed_types:
+        if not isinstance(expected, str) or expected not in allowed_types:
             errors.append(f"{path}: unsupported schema type {expected!r}")
             return
         if not _is_type(value, expected):
             errors.append(f"{path}: expected {expected}")
             return
 
-    if "enum" in schema and value not in schema["enum"]:
-        errors.append(f"{path}: value is not one of the allowed enum values")
+    if "enum" in schema:
+        choices = schema["enum"]
+        if not isinstance(choices, list):
+            errors.append(f"{path}: schema 'enum' must be an array")
+        elif value not in choices:
+            errors.append(f"{path}: value is not one of the allowed enum values")
 
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         for keyword, comparator in (
@@ -56,16 +60,24 @@ def _validate_value(value: Any, schema: dict[str, Any], path: str, errors: list[
             ("maximum", lambda actual, bound: actual <= bound),
         ):
             bound = schema.get(keyword)
-            if bound is not None and not comparator(value, bound):
-                errors.append(f"{path}: value must be {keyword} {bound}")
+            if bound is not None:
+                if not isinstance(bound, (int, float)) or isinstance(bound, bool):
+                    errors.append(f"{path}: schema '{keyword}' must be a number")
+                elif not comparator(value, bound):
+                    errors.append(f"{path}: value must be {keyword} {bound}")
 
     if isinstance(value, str):
-        min_length = schema.get("minLength")
-        max_length = schema.get("maxLength")
-        if min_length is not None and len(value) < min_length:
-            errors.append(f"{path}: string is shorter than minLength {min_length}")
-        if max_length is not None and len(value) > max_length:
-            errors.append(f"{path}: string is longer than maxLength {max_length}")
+        for keyword, comparator in (
+            ("minLength", lambda actual, bound: actual >= bound),
+            ("maxLength", lambda actual, bound: actual <= bound),
+        ):
+            bound = schema.get(keyword)
+            if bound is not None:
+                if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
+                    errors.append(f"{path}: schema '{keyword}' must be a non-negative integer")
+                elif not comparator(len(value), bound):
+                    relation = "shorter than" if keyword == "minLength" else "longer than"
+                    errors.append(f"{path}: string is {relation} {keyword} {bound}")
 
     if isinstance(value, dict):
         required = schema.get("required", [])
@@ -81,10 +93,14 @@ def _validate_value(value: Any, schema: dict[str, Any], path: str, errors: list[
             if key not in value:
                 errors.append(f"{path}: missing required property {key!r}")
 
+        additional = schema.get("additionalProperties", True)
+        if not isinstance(additional, bool):
+            errors.append(f"{path}: schema 'additionalProperties' must be a boolean")
+
         for key, child_value in value.items():
             child_schema = properties.get(key)
             if child_schema is None:
-                if schema.get("additionalProperties", True) is False:
+                if additional is False:
                     errors.append(f"{path}.{key}: additional property is not allowed")
                 continue
             if not isinstance(child_schema, dict):
@@ -111,7 +127,7 @@ def validate(document: Any) -> list[str]:
     allowed_keys = {"$meta", "$schema", "$data"}
     unknown_keys = set(document) - allowed_keys
     if unknown_keys:
-        errors.append(f"$: unsupported top-level keys: {', '.join(sorted(unknown_keys))}")
+        errors.append(f"$: unsupported top-level keys: {', '.join(map(str, unknown_keys))}")
     if "$data" not in document:
         errors.append("$: missing required '$data' section")
 
@@ -139,7 +155,6 @@ def loads(text: str, *, validate_schema: bool = True) -> dict[str, Any]:
     if errors and validate_schema:
         raise PJSONValidationError(errors)
     if errors:
-        # Even with schema validation disabled, the document envelope must be valid.
         envelope_errors = [
             error for error in errors
             if error.startswith("$:") or error.startswith("$meta:") or error.startswith("$schema:")
