@@ -56,6 +56,16 @@ def test_pjson_requires_data_section() -> None:
         pjson.loads('{"$meta":{}}')
 
 
+def test_pjson_rejects_malformed_schema_without_crashing() -> None:
+    document = {
+        "$meta": {},
+        "$schema": {"type": ["object", "array"]},
+        "$data": {},
+    }
+    errors = pjson.validate(document)
+    assert any("unsupported schema type" in error for error in errors)
+
+
 def test_pjson_namespace_is_available_without_import(tmp_path, capsys) -> None:
     from pyinchant.cli import main
 
