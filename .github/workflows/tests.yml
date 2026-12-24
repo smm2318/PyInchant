@@ -23,5 +23,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install package and test tools
         run: python -m pip install -e ".[dev]"
+      - name: Verify native C++ extension
+        run: python -c "from pyinchant.runtime.native import native_available; assert native_available(), 'C++ extension did not build'"
       - name: Run tests
         run: python -m pytest
