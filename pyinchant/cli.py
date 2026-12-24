@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from pyinchant import __version__
+from pyinchant.runtime import execute_source
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -45,9 +46,7 @@ def _run_source(source_path: Path) -> int:
         return 2
 
     source = source_path.read_text(encoding="utf-8")
-    code = compile(source, str(source_path), "exec")
-    namespace = {"__name__": "__main__", "__file__": str(source_path)}
-    exec(code, namespace)
+    execute_source(source, str(source_path))
     return 0
 
 
