@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+from pyinchant.runtime import pjson as pjson_module
 from pyinchant.runtime.native import native_backend, sum_ints
 
 
@@ -21,9 +23,11 @@ def build_namespace(source_path: str | Path) -> dict[str, Any]:
         "__name__": "__main__",
         "__file__": str(source_path),
         "__package__": None,
+        "json": json,
         "math": math,
-        "sum_ints": sum_ints,
         "native": native,
+        "pjson": pjson_module,
+        "sum_ints": sum_ints,
     }
 
 
