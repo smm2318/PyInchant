@@ -6,7 +6,7 @@ PyInchant is an ambitious cross-platform Python framework and runtime designed t
 
 The project aims to extend Python with an optional `.pyi` execution format, a friendly developer experience, and integrated engines for mathematics, performance, web and app development, AI, databases, networking, security, testing, debugging, files, automation, data, plugins, monitoring, and web/data formats.
 
-> **Project status:** Early development — M0 (Project Foundation).
+> **Project status:** Early development — M0 (Project Foundation), with initial runtime foundations under development.
 
 ## Design principles
 
@@ -30,7 +30,7 @@ The project aims to extend Python with an optional `.pyi` execution format, a fr
 | Installer | CLI + GUI |
 | Package ecosystem | pip / PyPI compatibility |
 | Platforms | Windows, Linux, macOS |
-| Data format | Standard JSON + planned extended `.pjson` |
+| Data format | Standard JSON + extended `.pjson` |
 | Repository | Public |
 | Main development branch | `main` |
 
@@ -45,8 +45,35 @@ print(math.sqrt(144))
 print(native.backend())
 ```
 
-The current implementation provides these initial examples only; it is not yet the
-complete built-in capability system.
+Standard `json` and PyInchant's `pjson` are also available without imports:
+
+```python
+record = pjson.dumps(
+    {"name": "Example", "age": 12},
+    metadata={"title": "Profile"},
+    schema={
+        "type": "object",
+        "required": ["name"],
+        "properties": {"name": {"type": "string"}}
+    }
+)
+print(pjson.loads(record)["$data"]["name"])
+print(json.dumps({"ready": True}))
+```
+
+These are initial runtime foundations, not the complete built-in capability system.
+
+## PJSON v1
+
+PJSON is a JSON-based document format with a fixed top-level envelope:
+
+- `$meta`: optional metadata object.
+- `$schema`: optional schema object.
+- `$data`: required application data.
+
+The initial validator supports a documented subset of schema keywords. It is not full
+JSON Schema compatibility. `pjson.to_json(document)` exports the `$data` payload as
+ordinary JSON. See [PJSON v1 specification](docs/PJSON_V1.md).
 
 ## Native engine bootstrap
 
@@ -91,7 +118,7 @@ The `.pyi` suffix is commonly used by the Python ecosystem for type stub files. 
 
 ## Development
 
-The initial project foundation is being established. Runtime commands and public APIs will be added incrementally and documented only when implemented.
+The project is in early development. Runtime commands and public APIs will be added incrementally and documented only when implemented.
 
 ## License
 
