@@ -10,7 +10,7 @@ implemented in native code.
 - Python integration: CPython C API.
 - Extension module: `pyinchant._native`.
 - Python facade: `pyinchant.runtime.native`.
-- Integer vector operations: `sum_ints(values)` and `dot_product(left, right)`.
+- Integer vector operations: `sum_ints(values)` and `dot_product(left, right)`.\n- Real-number statistics: `vector_mean(values)` and `vector_variance(values)` (population variance).
 - Matrix operations: `matrix_add(left, right)`, `matrix_multiply(left, right)`,
   and `matrix_transpose(matrix)`.
 - Build behavior: the extension is optional. If a C++ compiler is unavailable
@@ -23,7 +23,7 @@ not need to import PyInchant modules:
 
 ```python
 print(sum_ints([10, 20, 30]))
-print(dot_product([1, 2, 3], [4, 5, 6]))
+print(dot_product([1, 2, 3], [4, 5, 6]))\nprint(vector_mean([1, 2, 3, 4]))\nprint(vector_variance([2, 4, 4, 4, 5, 5, 7, 9]))
 print(matrix_add([[1, 2]], [[3, 4]]))
 print(matrix_multiply([[1, 2]], [[3], [4]]))
 print(matrix_transpose([[1, 2, 3], [4, 5, 6]]))
@@ -36,7 +36,7 @@ multiplication overflow before performing operations. The Python facade falls
 back to Python's arbitrary-precision integers when inputs or intermediate
 results exceed the native range.
 
-Matrix inputs must be non-empty rectangular matrices containing integers.
+Statistics accept non-empty iterables of finite real numbers; variance uses the population definition (division by N). The C++ variance kernel uses Welford's online algorithm.\n\nMatrix inputs must be non-empty rectangular matrices containing integers.
 Addition requires identical shapes. Multiplication requires the left matrix's
 column count to equal the right matrix's row count. Transpose accepts any
 non-empty rectangular matrix. Invalid shapes raise `ValueError`; non-integer
