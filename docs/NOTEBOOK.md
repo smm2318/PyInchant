@@ -35,7 +35,7 @@ pyinchant notebook --no-browser
 - Add Python code cells and Markdown cells. Markdown cells render as formatted content in place (headings, paragraphs, emphasis, links, lists, quotes, rules, and fenced code); use Edit to change the source and Render to replace the editor with the rendered view. Markdown is never sent to the Python kernel and creates no execution output.
 - Run a cell with its Run button or `Shift+Enter`.
 - Run every code cell in order.
-- See `print()` output, final expression values, and tracebacks below cells.
+- See `print()` output, final expression values, and tracebacks below cells. Use `display(HTML("<h2>Report</h2>"))` to render rich HTML, including formatted text and tables, directly in a cell output. HTML output is sanitized in the browser: scripts, event handlers, styles, embedded media, and unapproved elements/attributes are removed.
 - Keep variables and functions alive between cell executions.
 - Save and open `.ipynb` files; Save writes to `notebook.ipynb` by default, Save As chooses a path, and Ctrl+S saves quickly.
 - Python syntax highlighting, built-in suggestions (for example `pri` → `print`), function snippets, automatic bracket/quote pairing, indentation with Tab, and indentation continuation after `:`.
