@@ -211,8 +211,7 @@ Python installation, and uninstall PyInchant. See
 
 ## PyInchant Notebook v1
 
-PyInchant now includes a stateful, terminal-first notebook kernel inspired by
-IPython. Variables and functions persist between cells, the final expression
+PyInchant now includes a stateful browser notebook inspired by IPython and Jupyter. Variables and functions persist between cells, the final expression
 is displayed automatically, output and errors are captured per cell, and
 notebooks can be saved as JSON-based `.ipynb` documents.
 
@@ -223,8 +222,7 @@ pyinchant notebook
 pyinchant notebook analysis.ipynb
 ```
 
-Inside the notebook, use `:markdown TEXT`, `:run-all`, `:cells`, `:save`,
-`:load FILE.ipynb`, `:reset`, and `:help`. The kernel exposes `In`,
-`Out`, and `display(value)`. See [Notebook Guide](docs/NOTEBOOK.md) for
-details and current limitations. A browser-based Jupyter UI and rich output
-renderers are not part of this first release.
+Use the browser toolbar to add Code/Markdown cells, run one cell with Shift+Enter,
+run all cells, reset the kernel, and open/save `.ipynb` files. The server binds
+only to localhost and runs code in the local Python process. See the
+[Notebook Guide](docs/NOTEBOOK.md) for details and current limitations.
