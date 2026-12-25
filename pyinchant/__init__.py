@@ -29,7 +29,7 @@ from pyinchant.runtime.native import (
     native_available, native_backend, sum_ints, sum_reals, dot_product_reals,
     vector_mean, vector_variance,
 )
-from pyinchant.runtime.notebook import CellResult, Notebook, NotebookCell
+from pyinchant.runtime.notebook import CellResult, HTML, Notebook, NotebookCell
 from pyinchant.runtime.mathx import *  # noqa: F403
 from pyinchant.runtime.mathx import __all__ as _mathx_exports
 
@@ -45,7 +45,7 @@ from pyinchant.runtime.namespace import build_namespace, execute_source
 
 __all__ = sorted(
     set(_mathx_exports) | set(_performance_exports) | {
-        "__version__", "CellResult", "Notebook", "NotebookCell", "build_namespace",
+        "__version__", "CellResult", "HTML", "Notebook", "NotebookCell", "build_namespace",
         "dot_product", "execute_source", "json", "math", "mathx", "matrix_add",
         "matrix_determinant", "matrix_multiply", "matrix_transpose", "native",
         "native_available", "native_backend", "pjson", "performance", "sum_ints",
