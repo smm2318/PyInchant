@@ -4,7 +4,7 @@ Executed .pyi programs receive runtime built-ins automatically and do not need
 to import this package.
 """
 
-from pyinchant.runtime import pjson, mathx
+from pyinchant.runtime import pjson, mathx, web
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
@@ -38,4 +38,5 @@ __all__ = [
     "sum_ints",
     "vector_mean",
     "vector_variance",
+    "web",
 ]
