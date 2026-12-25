@@ -35,6 +35,11 @@ def test_browser_notebook_page_and_state_api() -> None:
         assert status == 200
         assert "PyInchant Notebook" in page
         assert "Run all" in page
+        assert "highlightPython" in page
+        assert "acceptSuggestion" in page
+        assert 'id="saveAsBtn"' in page
+        assert 'event.key==="Tab"' in page
+        assert 'event.key==="Enter"' in page
         assert 'const TOKEN = "' in page
         assert 'const TOKEN = ""' not in page
         status, state = _request(base + "/api/state")
