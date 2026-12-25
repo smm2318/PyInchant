@@ -219,3 +219,12 @@ Last updated: 2026-12-24
 - Added direct Save to `notebook.ipynb` for untitled notebooks, Save As, and Ctrl+S.
 - Added browser-page regression assertions for the editor and save controls.
 - Browser editor remains a lightweight starter editor, not a full language server or IDE; completions are curated rather than context-aware.
+
+## Browser Notebook Markdown Rendering — 2026-12-25
+
+- Markdown cells now render formatted content in place instead of displaying raw Markdown source beside the editor.
+- Added a lightweight safe renderer for headings, paragraphs, bold/italic/strikethrough, inline and fenced code, ordered/unordered lists, blockquotes, horizontal rules, and HTTP(S) links.
+- Markdown cells open in rendered view; Edit switches back to the source editor and Render replaces the editor with the formatted view.
+- Markdown cells are never sent to the Python execution endpoint and are excluded from Run all; they do not create execution counts or output blocks.
+- Added browser-page and API regression coverage for in-place rendering and execution isolation.
+- The renderer intentionally supports a documented Markdown subset; it does not load external scripts or render raw HTML.
