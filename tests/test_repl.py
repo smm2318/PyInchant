@@ -41,3 +41,36 @@ def test_repl_uses_notebook_kernel_for_state_and_magics() -> None:
     assert "42" in second.text
     assert magic.success
     assert "answer" in magic.text
+
+
+from prompt_toolkit.buffer import Buffer
+from prompt_toolkit.document import Document
+
+from pyinchant.repl import _insert_pair
+
+
+def test_repl_auto_pairs_parentheses_and_keeps_cursor_inside() -> None:
+    buffer = Buffer(document=Document("print", cursor_position=5))
+
+    _insert_pair(buffer, "(", ")")
+
+    assert buffer.text == "print()"
+    assert buffer.cursor_position == 6
+
+
+def test_repl_auto_pair_skips_existing_closing_character() -> None:
+    buffer = Buffer(document=Document("()", cursor_position=1))
+
+    _insert_pair(buffer, "(", ")")
+
+    assert buffer.text == "()"
+    assert buffer.cursor_position == 2
+
+
+def test_repl_quote_pair_does_not_wrap_identifier() -> None:
+    buffer = Buffer(document=Document("name", cursor_position=4))
+
+    _insert_pair(buffer, '"', '"')
+
+    assert buffer.text == 'name"'
+    assert buffer.cursor_position == 5
