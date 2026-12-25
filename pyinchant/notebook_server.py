@@ -203,7 +203,7 @@ def create_server(notebook: Notebook, host: str = "127.0.0.1", port: int = 8765)
                     self._json(200, {"success": all(item.success for item in results), "results": [{"success": item.success, "execution_count": item.execution_count} for item in results], "state": self._state()})
                 else:
                     self._json(404, {"error": "Not found."})
-            except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
+            except (OSError, ValueError, TypeError, IndexError, json.JSONDecodeError) as error:
                 self._json(400, {"error": str(error)})
 
     server = HTTPServer((host, port), Handler)
