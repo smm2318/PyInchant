@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+import pyinchant.cli as cli
 from pyinchant.cli import main
 from pyinchant.runtime import native_backend
 
@@ -11,6 +12,14 @@ def test_version_command(capsys) -> None:
         main(["--version"])
     assert result.value.code == 0
     assert "0.1.0.dev0" in capsys.readouterr().out
+
+
+def test_no_arguments_starts_interactive_shell(monkeypatch) -> None:
+    calls = []
+    monkeypatch.setattr(cli, "run_repl", lambda: calls.append("started") or 0)
+
+    assert main([]) == 0
+    assert calls == ["started"]
 
 
 def test_run_python_compatible_pyi(tmp_path: Path, capsys) -> None:
