@@ -47,3 +47,38 @@ def test_ipynb_round_trip(tmp_path: Path) -> None:
     loaded = Notebook.load(path)
     assert len(loaded.cells) == 3
     assert loaded.run_all()[-1].result == 42
+
+
+
+def test_ipython_style_line_magics() -> None:
+    notebook = Notebook()
+    notebook.execute_cell("magic_value = 7")
+
+    who = notebook.execute_cell("%who")
+    assert who.success and "magic_value" in who.text
+
+    whos = notebook.execute_cell("%whos")
+    assert whos.success and "magic_value" in whos.text
+    assert "int" in whos.text
+
+    timed = notebook.execute_cell("%time magic_value * 6")
+    assert timed.success and timed.result == 42
+    assert "Wall time:" in timed.text
+
+    timed_many = notebook.execute_cell("%timeit sum(range(5))")
+    assert timed_many.success
+    assert "10 loops, best of 3" in timed_many.text
+
+    history = notebook.execute_cell("%history")
+    assert history.success and "magic_value = 7" in history.text
+
+
+def test_ipython_style_cell_magic_and_unknown_magic() -> None:
+    notebook = Notebook()
+    timed = notebook.execute_cell("%%time\\ncell_value = 11\\ncell_value * 2")
+    assert timed.success and timed.result == 22
+    assert "Wall time:" in timed.text
+
+    unknown = notebook.execute_cell("%not_a_magic")
+    assert not unknown.success
+    assert "Unknown PyInchant magic" in unknown.text
