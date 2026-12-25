@@ -198,3 +198,14 @@ Last updated: 2026-12-24
 - Exposed Notebook, NotebookCell, and CellResult through the one-import pyinchant API.
 - Added focused tests for state persistence, output capture, error recovery, display, .ipynb round trips, and reset.
 - This is a terminal-first notebook kernel; browser UI, rich HTML/image rendering, widgets, plotting integration, shell magics, and remote kernels remain future work.
+
+
+## Browser Notebook UI v1 — 2026-12-25
+
+- Replaced the terminal-only notebook launch flow with a local browser interface: \`pyinchant notebook\` starts the Python kernel server and opens the default browser.
+- Added a responsive notebook page with code and Markdown cells, run-cell (Shift+Enter), run-all, output/error rendering, save/open .ipynb, and kernel reset.
+- Added a local-only HTTP server bound to 127.0.0.1, a random per-session request token, Host/Origin checks, request-size limits, and no external frontend dependencies.
+- Browser execution uses the existing Notebook kernel; existing code cells are updated in place rather than duplicated.
+- Added \`--port\` and \`--no-browser\` CLI options.
+- Added API/UI tests covering page serving, state retrieval, session-token enforcement, and execution of an existing cell.
+- Current UI limitations: no rich HTML/image output, plotting, widgets, cell reordering/deletion, shell magics, remote kernels, or full JupyterLab extension compatibility.
