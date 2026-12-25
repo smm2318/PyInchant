@@ -1,0 +1,195 @@
+"""Stateful IPython-style notebook kernel for PyInchant."""
+from __future__ import annotations
+
+import ast
+import contextlib
+import io
+import json
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from pyinchant.runtime.namespace import build_namespace
+
+
+@dataclass
+class NotebookCell:
+    cell_type: str
+    source: str
+    execution_count: int | None = None
+    outputs: list[dict[str, Any]] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        if self.cell_type == "markdown":
+            return {"cell_type": "markdown", "metadata": {}, "source": self.source}
+        return {
+            "cell_type": "code", "execution_count": self.execution_count,
+            "metadata": {}, "outputs": self.outputs, "source": self.source,
+        }
+
+
+@dataclass
+class CellResult:
+    execution_count: int
+    success: bool
+    outputs: list[dict[str, Any]]
+    result: Any = None
+
+    @property
+    def text(self) -> str:
+        parts = []
+        for output in self.outputs:
+            kind = output.get("output_type")
+            if kind == "stream":
+                parts.append(output.get("text", ""))
+            elif kind in {"execute_result", "display_data"}:
+                parts.append(output.get("data", {}).get("text/plain", ""))
+            elif kind == "error":
+                parts.extend(output.get("traceback", []))
+        return "\n".join(str(part).rstrip("\n") for part in parts if part)
+
+
+class Notebook:
+    """Notebook kernel whose code cells share a persistent Python namespace."""
+
+    def __init__(self, path: str | Path | None = None) -> None:
+        self.path = Path(path) if path is not None else None
+        self.cells: list[NotebookCell] = []
+        self.execution_count = 0
+        self.history: list[str] = []
+        self.outputs: dict[int, Any] = {}
+        self.namespace = build_namespace(str(self.path or "<notebook>"))
+        self._install_helpers()
+
+    def _install_helpers(self) -> None:
+        self.namespace.update({"display": self.display, "In": self.history, "Out": self.outputs})
+
+    def add_code(self, source: str) -> NotebookCell:
+        cell = NotebookCell("code", source)
+        self.cells.append(cell)
+        return cell
+
+    def add_markdown(self, source: str) -> NotebookCell:
+        cell = NotebookCell("markdown", source)
+        self.cells.append(cell)
+        return cell
+
+    def display(self, *values: Any) -> None:
+        active = self.namespace.get("__pyinchant_active_outputs__")
+        if active is not None:
+            for value in values:
+                active.append({
+                    "output_type": "display_data",
+                    "data": {"text/plain": repr(value)},
+                    "metadata": {},
+                })
+
+    def execute_cell(self, source: str, *, store: bool = True) -> CellResult:
+        cell = self.add_code(source) if store else NotebookCell("code", source)
+        self.execution_count += 1
+        count = self.execution_count
+        cell.execution_count = count
+        captured: list[dict[str, Any]] = []
+        stdout, stderr = io.StringIO(), io.StringIO()
+        result_value = None
+        success = True
+        self.history.append(source)
+        self._install_helpers()
+        self.namespace["__pyinchant_active_outputs__"] = captured
+
+        try:
+            tree = ast.parse(source, filename=f"<cell {count}>", mode="exec")
+            final = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                if tree.body:
+                    module = ast.fix_missing_locations(ast.Module(body=tree.body, type_ignores=[]))
+                    exec(compile(module, f"<cell {count}>", "exec"), self.namespace)
+                if final is not None:
+                    expression = ast.fix_missing_locations(ast.Expression(final.value))
+                    result_value = eval(compile(expression, f"<cell {count}>", "eval"), self.namespace)
+                    if result_value is not None:
+                        captured.append({
+                            "output_type": "execute_result", "execution_count": count,
+                            "data": {"text/plain": repr(result_value)}, "metadata": {},
+                        })
+                        self.outputs[count] = result_value
+        except Exception as error:
+            success = False
+            captured.append({
+                "output_type": "error",
+                "ename": type(error).__name__,
+                "evalue": str(error),
+                "traceback": traceback.format_exception(type(error), error, error.__traceback__),
+            })
+        finally:
+            self.namespace.pop("__pyinchant_active_outputs__", None)
+            if stdout.getvalue():
+                captured.insert(0, {
+                    "output_type": "stream", "name": "stdout", "text": stdout.getvalue(),
+                })
+            if stderr.getvalue():
+                captured.append({
+                    "output_type": "stream", "name": "stderr", "text": stderr.getvalue(),
+                })
+
+        cell.outputs = captured
+        return CellResult(count, success, captured, result_value)
+
+    def run_all(self) -> list[CellResult]:
+        results = []
+        for cell in self.cells:
+            if cell.cell_type == "code":
+                result = self.execute_cell(cell.source, store=False)
+                cell.execution_count, cell.outputs = result.execution_count, result.outputs
+                results.append(result)
+        return results
+
+    def reset(self) -> None:
+        self.execution_count = 0
+        self.history.clear()
+        self.outputs.clear()
+        self.namespace = build_namespace(str(self.path or "<notebook>"))
+        self._install_helpers()
+        for cell in self.cells:
+            if cell.cell_type == "code":
+                cell.execution_count, cell.outputs = None, []
+
+    def save(self, path: str | Path | None = None) -> Path:
+        destination = Path(path) if path is not None else self.path
+        if destination is None:
+            raise ValueError("A notebook path is required to save.")
+        document = {
+            "cells": [cell.to_dict() for cell in self.cells],
+            "metadata": {"kernelspec": {
+                "display_name": "PyInchant", "language": "python", "name": "pyinchant",
+            }},
+            "nbformat": 4, "nbformat_minor": 5,
+        }
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        self.path = destination
+        return destination
+
+    @classmethod
+    def load(cls, path: str | Path) -> "Notebook":
+        source_path = Path(path)
+        document = json.loads(source_path.read_text(encoding="utf-8"))
+        if not isinstance(document, dict) or not isinstance(document.get("cells"), list):
+            raise ValueError("Invalid notebook: expected a document with a cells array.")
+        notebook = cls(source_path)
+        for raw in document["cells"]:
+            if not isinstance(raw, dict):
+                continue
+            source = raw.get("source", "")
+            if isinstance(source, list):
+                source = "".join(source)
+            if not isinstance(source, str):
+                raise ValueError("Invalid notebook cell source.")
+            if raw.get("cell_type") == "markdown":
+                notebook.add_markdown(source)
+            elif raw.get("cell_type") == "code":
+                cell = notebook.add_code(source)
+                cell.execution_count = raw.get("execution_count")
+                cell.outputs = raw.get("outputs", [])
+        return notebook
