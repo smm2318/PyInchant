@@ -52,6 +52,23 @@ class PyInchantCompleter(Completer):
                 yield Completion(candidate, start_position=-len(text))
 
 
+def _insert_pair(buffer, opening: str, closing: str) -> None:
+    """Insert a matching pair using the public prompt_toolkit Document API."""
+    document = buffer.document
+    following = document.text_after_cursor[:1]
+    if following == closing:
+        buffer.cursor_right()
+        return
+
+    before = document.text_before_cursor[-1:]
+    if opening in {"'", '"'} and before and (before.isalnum() or before == "_"):
+        buffer.insert_text(opening)
+        return
+
+    buffer.insert_text(opening + closing)
+    buffer.cursor_left()
+
+
 def _key_bindings() -> KeyBindings:
     bindings = KeyBindings()
     pairs = {"(": ")", "[": "]", "{": "}", '"': '"', "'": "'"}
@@ -59,17 +76,7 @@ def _key_bindings() -> KeyBindings:
     for opening, closing in pairs.items():
         @bindings.add(opening)
         def insert_pair(event, opening=opening, closing=closing) -> None:
-            buffer = event.current_buffer
-            following = buffer.document.char_after_cursor
-            if following == closing:
-                buffer.cursor_right()
-                return
-            before = buffer.document.char_before_cursor
-            if opening in {"'", '"'} and before and (before.isalnum() or before == "_"):
-                buffer.insert_text(opening)
-                return
-            buffer.insert_text(opening + closing)
-            buffer.cursor_left()
+            _insert_pair(event.current_buffer, opening, closing)
 
     @bindings.add("enter")
     def submit_or_newline(event) -> None:
