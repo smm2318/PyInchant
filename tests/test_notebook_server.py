@@ -42,6 +42,8 @@ def test_browser_notebook_page_and_state_api() -> None:
         assert "highlightPython" in page
         assert "acceptSuggestion" in page
         assert "function renderMarkdown" in page
+        assert "function safeNotebookHTML" in page
+        assert "rich-output" in page
         assert "cell._editing" in page
         assert "✓ Render" in page
         assert 'id="saveAsBtn"' in page
