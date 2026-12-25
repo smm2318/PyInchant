@@ -228,3 +228,10 @@ Last updated: 2026-12-24
 - Markdown cells are never sent to the Python execution endpoint and are excluded from Run all; they do not create execution counts or output blocks.
 - Added browser-page and API regression coverage for in-place rendering and execution isolation.
 - The renderer intentionally supports a documented Markdown subset; it does not load external scripts or render raw HTML.
+
+
+## Browser Notebook Branding — 2026-12-25
+
+- Replaced the placeholder “P” badge in the browser notebook header with the PyInchant purple logo mark.
+- Added a repository-owned SVG asset at `pyinchant/assets/notebook-logo.svg` and a same-origin `/logo.svg` route; the notebook does not depend on a local external image file or third-party host.
+- Added a regression test for the logo markup and SVG route.
