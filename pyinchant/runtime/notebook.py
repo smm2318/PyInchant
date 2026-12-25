@@ -6,6 +6,8 @@ import contextlib
 import io
 import json
 import traceback
+import time
+import timeit
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -85,6 +87,97 @@ class Notebook:
                     "metadata": {},
                 })
 
+    def _record_result(self, value: Any, count: int, captured: list[dict[str, Any]]) -> Any:
+        if value is not None:
+            captured.append({
+                "output_type": "execute_result", "execution_count": count,
+                "data": {"text/plain": repr(value)}, "metadata": {},
+            })
+            self.outputs[count] = value
+        return value
+
+    def _execute_python(
+        self, source: str, count: int, captured: list[dict[str, Any]]
+    ) -> Any:
+        tree = ast.parse(source, filename=f"<cell {count}>", mode="exec")
+        final = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+        if tree.body:
+            module = ast.fix_missing_locations(ast.Module(body=tree.body, type_ignores=[]))
+            exec(compile(module, f"<cell {count}>", "exec"), self.namespace)
+        if final is not None:
+            expression = ast.fix_missing_locations(ast.Expression(final.value))
+            value = eval(compile(expression, f"<cell {count}>", "eval"), self.namespace)
+            return self._record_result(value, count, captured)
+        return None
+
+    def _run_magic(self, source: str, count: int, captured: list[dict[str, Any]]) -> Any:
+        """Run the supported, local IPython-style line and cell magics."""
+        first, separator, remainder = source.partition("\\n")
+        command = first.strip()
+
+        if command == "%%time":
+            if not separator or not remainder.strip():
+                raise ValueError("%%time needs Python code on the following lines.")
+            started = time.perf_counter()
+            value = self._execute_python(remainder, count, captured)
+            elapsed = time.perf_counter() - started
+            print(f"Wall time: {elapsed * 1000:.3f} ms")
+            return value
+
+        name, _, argument = command.partition(" ")
+        argument = argument.strip()
+
+        if name == "%who":
+            names = sorted(
+                key for key in self.namespace
+                if not key.startswith("_") and key not in {"display", "In", "Out"}
+            )
+            print(" ".join(names) if names else "Interactive namespace is empty.")
+            return None
+
+        if name == "%whos":
+            rows = []
+            for key in sorted(self.namespace):
+                if key.startswith("_") or key in {"display", "In", "Out"}:
+                    continue
+                value = self.namespace[key]
+                preview = repr(value).replace("\\n", " ")
+                if len(preview) > 72:
+                    preview = preview[:69] + "..."
+                rows.append(f"{key:<20} {type(value).__name__:<18} {preview}")
+            print("Variable              Type               Value")
+            print("-" * 62)
+            print("\\n".join(rows) if rows else "Interactive namespace is empty.")
+            return None
+
+        if name == "%history":
+            for index, entry in enumerate(self.history, start=1):
+                print(f"{index}: {entry}")
+            return None
+
+        if name == "%time":
+            if not argument:
+                raise ValueError("Usage: %time <Python expression or statement>")
+            started = time.perf_counter()
+            value = self._execute_python(argument, count, captured)
+            elapsed = time.perf_counter() - started
+            print(f"Wall time: {elapsed * 1000:.3f} ms")
+            return value
+
+        if name == "%timeit":
+            if not argument:
+                raise ValueError("Usage: %timeit <Python statement>")
+            timer = timeit.Timer(argument, globals=self.namespace)
+            samples = timer.repeat(repeat=3, number=10)
+            best = min(samples) / 10
+            print(f"10 loops, best of 3: {best * 1_000_000:.3f} µs per loop")
+            return None
+
+        raise ValueError(
+            f"Unknown PyInchant magic {name!r}. Supported: %time, %%time, "
+            "%timeit, %who, %whos, %history."
+        )
+
     def execute_cell(
         self,
         source: str,
@@ -113,21 +206,11 @@ class Notebook:
         self.namespace["__pyinchant_active_outputs__"] = captured
 
         try:
-            tree = ast.parse(source, filename=f"<cell {count}>", mode="exec")
-            final = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                if tree.body:
-                    module = ast.fix_missing_locations(ast.Module(body=tree.body, type_ignores=[]))
-                    exec(compile(module, f"<cell {count}>", "exec"), self.namespace)
-                if final is not None:
-                    expression = ast.fix_missing_locations(ast.Expression(final.value))
-                    result_value = eval(compile(expression, f"<cell {count}>", "eval"), self.namespace)
-                    if result_value is not None:
-                        captured.append({
-                            "output_type": "execute_result", "execution_count": count,
-                            "data": {"text/plain": repr(result_value)}, "metadata": {},
-                        })
-                        self.outputs[count] = result_value
+                if source.lstrip().startswith("%"):
+                    result_value = self._run_magic(source, count, captured)
+                else:
+                    result_value = self._execute_python(source, count, captured)
         except Exception as error:
             success = False
             captured.append({
