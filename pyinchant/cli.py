@@ -29,6 +29,11 @@ def _build_parser() -> argparse.ArgumentParser:
     notebook_parser.add_argument("file", nargs="?", type=Path, help="Optional .ipynb file.")
     notebook_parser.add_argument("--port", type=int, default=8765, help="Local web server port (default: 8765).")
     notebook_parser.add_argument("--no-browser", action="store_true", help="Do not open a browser tab automatically.")
+    web_parser = commands.add_parser("web", help="Run a local website from a project directory.")
+    web_parser.add_argument("directory", nargs="?", type=Path, default=Path("."))
+    web_parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1).")
+    web_parser.add_argument("--port", type=int, default=8000, help="Port (default: 8000).")
+    web_parser.add_argument("--no-browser", action="store_true", help="Do not open a browser tab automatically.")
     new_parser = commands.add_parser("new", help="Create a starter PyInchant project.")
     new_parser.add_argument("name", help="Project directory name.")
     return parser
@@ -77,6 +82,17 @@ def _notebook(path: Path | None, port: int = 8765, open_browser: bool = True) ->
     return 0
 
 
+def _web(directory: Path, host: str, port: int, open_browser: bool) -> int:
+    from pyinchant.runtime.web import serve
+
+    try:
+        serve(directory=directory, host=host, port=port, open_browser=open_browser)
+    except (OSError, ValueError) as error:
+        print(f"Web server could not start: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _new_project(name: str) -> int:
     project_dir = Path(name)
     if project_dir.exists():
@@ -110,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     if args.command == "notebook":
         return _notebook(args.file, args.port, not args.no_browser)
+    if args.command == "web":
+        return _web(args.directory, args.host, args.port, not args.no_browser)
     if args.command == "new":
         return _new_project(args.name)
     parser.print_help()
