@@ -186,3 +186,15 @@ Last updated: 2026-12-24
 - Tightened installer source validation: a checkout must contain both the `pyinchant/` directory and its `__init__.py`, not merely an empty directory.
 - Updated installer tests to distinguish an invalid empty package directory from a valid minimal package.
 - These changes address the five failures reported by the Windows Python 3.14.8 run (four test-source/namespace execution failures and one installer validation failure). The test suite and native compilation still require a fresh CI run before being marked green.
+
+
+## Notebook Engine v1 — 2026-12-25
+
+- Added a stateful notebook kernel: variables and functions persist across code cells.
+- Added IPython-style automatic display of the final expression, stdout/stderr capture, explicit display(), input history (In), and output history (Out).
+- Cell exceptions are captured as notebook error outputs and do not terminate the kernel; later cells can continue using earlier state.
+- Added Markdown and code cells, reset, sequential run-all, and JSON .ipynb load/save.
+- Added the terminal notebook command: pyinchant notebook [file.ipynb], with multiline input and commands for help, save, load, Markdown, listing cells, run-all, reset, and exit.
+- Exposed Notebook, NotebookCell, and CellResult through the one-import pyinchant API.
+- Added focused tests for state persistence, output capture, error recovery, display, .ipynb round trips, and reset.
+- This is a terminal-first notebook kernel; browser UI, rich HTML/image rendering, widgets, plotting integration, shell magics, and remote kernels remain future work.
