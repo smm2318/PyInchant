@@ -34,6 +34,10 @@ def test_browser_notebook_page_and_state_api() -> None:
         status, page = _request(base + "/")
         assert status == 200
         assert "PyInchant Notebook" in page
+        assert 'src="/logo.svg"' in page
+        logo_status, logo = _request(base + "/logo.svg")
+        assert logo_status == 200
+        assert "<svg" in logo
         assert "Run all" in page
         assert "highlightPython" in page
         assert "acceptSuggestion" in page
