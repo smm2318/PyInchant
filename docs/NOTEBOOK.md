@@ -31,6 +31,7 @@ pyinchant notebook --no-browser
 
 ## Browser features
 
+- Display the PyInchant purple brand logo in the notebook header.
 - Add Python code cells and Markdown cells. Markdown cells render as formatted content in place (headings, paragraphs, emphasis, links, lists, quotes, rules, and fenced code); use Edit to change the source and Render to replace the editor with the rendered view. Markdown is never sent to the Python kernel and creates no execution output.
 - Run a cell with its Run button or `Shift+Enter`.
 - Run every code cell in order.
