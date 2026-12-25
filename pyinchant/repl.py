@@ -30,20 +30,22 @@ class PyInchantCompleter(Completer):
         self.notebook = notebook
 
     def get_completions(self, document, complete_event) -> Iterable[Completion]:
-        text = document.get_word_before_cursor()
-        if not text:
-            return
-
-        if text.startswith(":"):
+        line = document.current_line_before_cursor.lstrip()
+        if line.startswith(":"):
+            text = line
             candidates = _MAGIC_COMMANDS
-        elif text.startswith("%"):
+        elif line.startswith("%"):
+            text = line
             candidates = _MAGIC_NAMES
         else:
+            text = document.get_word_before_cursor()
             runtime_names = (
                 name for name in self.notebook.namespace
                 if not name.startswith("__")
             )
             candidates = set(keyword.kwlist) | set(dir(builtins)) | set(runtime_names)
+        if not text:
+            return
 
         for candidate in sorted(candidates):
             if candidate.startswith(text) and candidate != text:
