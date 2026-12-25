@@ -257,3 +257,11 @@ Last updated: 2026-12-24
 - Added Prompt Toolkit and Pygments as package dependencies, focused REPL tests, and an interactive-shell guide.
 - Browser notebook remains available as a separate `pyinchant notebook` command.
 - GitHub Actions must complete successfully before this milestone is considered CI-verified.
+
+
+## Terminal Auto-Pairing Compatibility Fix — 2026-12-25
+
+- Fixed a runtime exception in the REPL auto-pair key handler: `prompt_toolkit.document.Document` does not expose `char_after_cursor` or `char_before_cursor`.
+- The handler now uses the supported `text_after_cursor` and `text_before_cursor` properties, preserving automatic bracket/quote pairing and skip-over behavior.
+- Added regression tests for inserting `()`, skipping an existing closing delimiter, and quote handling after an identifier.
+- CI verification is pending; do not treat this fix as green until GitHub Actions completes.
