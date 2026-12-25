@@ -82,3 +82,25 @@ def test_ipython_style_cell_magic_and_unknown_magic() -> None:
     unknown = notebook.execute_cell("%not_a_magic")
     assert not unknown.success
     assert "Unknown PyInchant magic" in unknown.text
+
+
+def test_html_display_produces_html_and_plain_text_mime_types() -> None:
+    notebook = Notebook()
+    result = notebook.execute_cell(
+        'display(HTML("<h2>Report</h2><table><tr><td>42</td></tr></table>"))'
+    )
+
+    assert result.success
+    output = result.outputs[0]
+    assert output["output_type"] == "display_data"
+    assert output["data"]["text/html"].startswith("<h2>")
+    assert "Report" in output["data"]["text/plain"]
+    assert "42" in output["data"]["text/plain"]
+
+
+def test_html_object_as_final_expression_has_rich_output() -> None:
+    result = Notebook().execute_cell('HTML("<strong>Ready</strong>")')
+
+    assert result.success
+    assert result.outputs[0]["output_type"] == "execute_result"
+    assert result.outputs[0]["data"]["text/html"] == "<strong>Ready</strong>"
