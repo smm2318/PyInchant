@@ -40,3 +40,17 @@ def test_create_server_rejects_file_as_root(tmp_path) -> None:
 def test_create_server_rejects_invalid_port(tmp_path, port) -> None:
     with pytest.raises(ValueError):
         create_server(tmp_path, port=port)
+
+
+
+def test_web_namespace_is_available_without_import() -> None:
+    from pyinchant.runtime.namespace import build_namespace
+    from pyinchant.runtime.web import serve
+
+    assert build_namespace("example.pyi")["web"].serve is serve
+
+
+def test_public_api_exposes_web_namespace() -> None:
+    import pyinchant
+
+    assert pyinchant.web.serve is not None
