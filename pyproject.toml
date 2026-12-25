@@ -20,7 +20,10 @@ classifiers = [
   "Operating System :: OS Independent",
   "Topic :: Software Development",
 ]
-dependencies = []
+dependencies = [
+  "prompt_toolkit>=3.0.50",
+  "Pygments>=2.17",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "build>=1.2", "ruff>=0.6"]
