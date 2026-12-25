@@ -11,6 +11,7 @@ from typing import Any
 from pyinchant.runtime import pjson as pjson_module
 from pyinchant.runtime import mathx as mathx_module
 from pyinchant.runtime import performance as performance_module
+from pyinchant.runtime import web as web_module
 from pyinchant.runtime.native import (
     dot_product,
     matrix_add,
@@ -50,6 +51,7 @@ def build_namespace(source_path: str | Path) -> dict[str, Any]:
         "math": math,
         "mathx": mathx_module,
         "performance": performance_module,
+        "web": web_module,
         **{name: getattr(performance_module, name) for name in performance_module.__all__},
         "native": native,
         "pjson": pjson_module,
