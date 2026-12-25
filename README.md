@@ -207,3 +207,24 @@ python -m pyinchant.installer gui
 The installer can install from the selected local checkout, inspect the active
 Python installation, and uninstall PyInchant. See
 [Installer Guide](pyinchant/installer/README.md) for CLI usage and limitations.
+
+
+## PyInchant Notebook v1
+
+PyInchant now includes a stateful, terminal-first notebook kernel inspired by
+IPython. Variables and functions persist between cells, the final expression
+is displayed automatically, output and errors are captured per cell, and
+notebooks can be saved as JSON-based \`.ipynb\` documents.
+
+Start a new notebook or open an existing one:
+
+\`\`\`bash
+pyinchant notebook
+pyinchant notebook analysis.ipynb
+\`\`\`
+
+Inside the notebook, use \`:markdown TEXT\`, \`:run-all\`, \`:cells\`, \`:save\`,
+\`:load FILE.ipynb\`, \`:reset\`, and \`:help\`. The kernel exposes \`In\`,
+\`Out\`, and \`display(value)\`. See [Notebook Guide](docs/NOTEBOOK.md) for
+details and current limitations. A browser-based Jupyter UI and rich output
+renderers are not part of this first release.
