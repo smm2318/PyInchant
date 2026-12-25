@@ -238,3 +238,19 @@ magic commands. Use `:help` inside the shell for its commands.
 
 The browser notebook remains available with `pyinchant notebook`.
 See the [Interactive Shell Guide](docs/INTERACTIVE_SHELL.md).
+
+
+## Universal Development — Web Engine v1
+
+PyInchant's first web-development capability can serve a website directory locally:
+
+```powershell
+pyinchant web
+pyinchant web .\site --port 8080
+```
+
+It serves HTML, CSS, JavaScript, and static assets using the Python standard
+library, binds to localhost by default, and can open the browser automatically.
+In a `.pyi` program, use `web.serve("site")` without imports. In a regular
+`.py` program, use `import pyinchant` and then
+`pyinchant.web.serve("site")`. See [Web Engine guide](docs/WEB_ENGINE.md).
