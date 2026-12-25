@@ -235,3 +235,13 @@ Last updated: 2026-12-24
 - Replaced the placeholder “P” badge in the browser notebook header with the PyInchant purple logo mark.
 - Added a repository-owned SVG asset at `pyinchant/assets/notebook-logo.svg` and a same-origin `/logo.svg` route; the notebook does not depend on a local external image file or third-party host.
 - Added a regression test for the logo markup and SVG route.
+
+
+## IPython-style Notebook Magics — 2026-12-25
+
+- Added local line magics `%time`, `%timeit`, `%who`, `%whos`, and `%history`.
+- Added the `%%time` cell magic for timing a complete multi-line code cell.
+- Magic execution shares the persistent notebook namespace and uses the existing stdout/result/error output capture.
+- Unknown magic commands return a normal notebook error instead of crashing the kernel.
+- Added tests for variable inspection, history, timing output, cell timing, and unknown magic handling.
+- Shell-execution magics are intentionally excluded; this increment does not add a route for running arbitrary operating-system commands.
