@@ -5,6 +5,7 @@ import ast
 import contextlib
 import io
 import json
+from html.parser import HTMLParser
 import traceback
 import time
 import timeit
@@ -13,6 +14,48 @@ from pathlib import Path
 from typing import Any
 
 from pyinchant.runtime.namespace import build_namespace
+
+
+class HTML:
+    """Explicit HTML display value for notebook rich output.
+
+    Example: display(HTML("<table><tr><td>Value</td></tr></table>"))
+    """
+
+    def __init__(self, data: str) -> None:
+        if not isinstance(data, str):
+            raise TypeError("HTML content must be a string.")
+        self.data = data
+
+    def _repr_html_(self) -> str:
+        return self.data
+
+    def __repr__(self) -> str:
+        return f"HTML({self.data!r})"
+
+
+class _HTMLTextExtractor(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: list[str] = []
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+    def get_text(self) -> str:
+        return "".join(self.parts)
+
+
+def _mime_bundle(value: Any) -> dict[str, str]:
+    html_method = getattr(value, "_repr_html_", None)
+    if callable(html_method):
+        html_value = html_method()
+        if isinstance(html_value, str):
+            extractor = _HTMLTextExtractor()
+            extractor.feed(html_value)
+            plain = extractor.get_text().strip() or repr(value)
+            return {"text/plain": plain, "text/html": html_value}
+    return {"text/plain": repr(value)}
 
 
 @dataclass
@@ -65,7 +108,7 @@ class Notebook:
         self._install_helpers()
 
     def _install_helpers(self) -> None:
-        self.namespace.update({"display": self.display, "In": self.history, "Out": self.outputs})
+        self.namespace.update({"display": self.display, "HTML": HTML, "In": self.history, "Out": self.outputs})
 
     def add_code(self, source: str) -> NotebookCell:
         cell = NotebookCell("code", source)
@@ -83,7 +126,7 @@ class Notebook:
             for value in values:
                 active.append({
                     "output_type": "display_data",
-                    "data": {"text/plain": repr(value)},
+                    "data": _mime_bundle(value),
                     "metadata": {},
                 })
 
@@ -91,7 +134,7 @@ class Notebook:
         if value is not None:
             captured.append({
                 "output_type": "execute_result", "execution_count": count,
-                "data": {"text/plain": repr(value)}, "metadata": {},
+                "data": _mime_bundle(value), "metadata": {},
             })
             self.outputs[count] = value
         return value
