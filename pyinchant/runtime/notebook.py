@@ -85,8 +85,22 @@ class Notebook:
                     "metadata": {},
                 })
 
-    def execute_cell(self, source: str, *, store: bool = True) -> CellResult:
-        cell = self.add_code(source) if store else NotebookCell("code", source)
+    def execute_cell(
+        self,
+        source: str,
+        *,
+        store: bool = True,
+        cell_index: int | None = None,
+    ) -> CellResult:
+        if cell_index is not None:
+            if not 0 <= cell_index < len(self.cells):
+                raise IndexError("Notebook cell index is out of range.")
+            cell = self.cells[cell_index]
+            if cell.cell_type != "code":
+                raise ValueError("Only code cells can be executed.")
+            cell.source = source
+        else:
+            cell = self.add_code(source) if store else NotebookCell("code", source)
         self.execution_count += 1
         count = self.execution_count
         cell.execution_count = count
