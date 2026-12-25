@@ -110,7 +110,7 @@ function render(){
     const cursor=editor.selectionStart,lineStart=editor.value.lastIndexOf("\n",cursor-1)+1;
     const prefix=editor.value.slice(lineStart,cursor).match(/[A-Za-z_]\w*$/)?.[0]||"";
     if(!prefix||prefix.length<2){popup.hidden=true;matches=[];return}
-    matches=COMPLETIONS.filter(item=>item.label.startsWith(prefix)&&item.label!==prefix).slice(0,7);
+    matches=COMPLETIONS.filter(item=>item.label.startsWith(prefix)&&(item.label!==prefix||item.insert!==item.label)).slice(0,7);
     activeSuggestion=0;popup.innerHTML="";
     matches.forEach((item,i)=>{const option=document.createElement("button");option.type="button";option.className="suggestion"+(i===0?" active":"");const label=document.createElement("span");label.textContent=item.label;const detail=document.createElement("small");detail.textContent=item.detail;option.append(label,detail);option.onmousedown=event=>{event.preventDefault();acceptSuggestion(i)};popup.appendChild(option)});
     popup.hidden=matches.length===0;
