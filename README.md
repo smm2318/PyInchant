@@ -226,3 +226,15 @@ Use the browser toolbar to add Code/Markdown cells, run one cell with Shift+Ente
 run all cells, reset the kernel, and open/save `.ipynb` files. The server binds
 only to localhost and runs code in the local Python process. See the
 [Notebook Guide](docs/NOTEBOOK.md) for details and current limitations.
+
+
+## PyInchant Interactive Shell
+
+Run `pyinchant` without a subcommand to open the colorful terminal REPL.
+It provides live Python syntax highlighting, completion for built-ins and
+PyInchant runtime names, automatic bracket/quote pairing, multiline input,
+persistent variables, final-expression display, and the same notebook-style
+magic commands. Use `:help` inside the shell for its commands.
+
+The browser notebook remains available with `pyinchant notebook`.
+See the [Interactive Shell Guide](docs/INTERACTIVE_SHELL.md).
