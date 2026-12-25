@@ -36,7 +36,8 @@ pyinchant notebook --no-browser
 - Run every code cell in order.
 - See `print()` output, final expression values, and tracebacks below cells.
 - Keep variables and functions alive between cell executions.
-- Save and open `.ipynb` files.
+- Save and open `.ipynb` files; Save writes to `notebook.ipynb` by default, Save As chooses a path, and Ctrl+S saves quickly.
+- Python syntax highlighting, built-in suggestions (for example `pri` → `print`), function snippets, automatic bracket/quote pairing, indentation with Tab, and indentation continuation after `:`.
 - Reset the kernel while keeping the notebook cells.
 
 The browser page communicates with the local Python kernel. Code is executed by
