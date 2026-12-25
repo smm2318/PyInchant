@@ -112,7 +112,7 @@ class Notebook:
 
     def _run_magic(self, source: str, count: int, captured: list[dict[str, Any]]) -> Any:
         """Run the supported, local IPython-style line and cell magics."""
-        first, separator, remainder = source.partition("\\n")
+        first, separator, remainder = source.partition("\n")
         command = first.strip()
 
         if command == "%%time":
@@ -141,13 +141,13 @@ class Notebook:
                 if key.startswith("_") or key in {"display", "In", "Out"}:
                     continue
                 value = self.namespace[key]
-                preview = repr(value).replace("\\n", " ")
+                preview = repr(value).replace("\n", " ")
                 if len(preview) > 72:
                     preview = preview[:69] + "..."
                 rows.append(f"{key:<20} {type(value).__name__:<18} {preview}")
             print("Variable              Type               Value")
             print("-" * 62)
-            print("\\n".join(rows) if rows else "Interactive namespace is empty.")
+            print("\n".join(rows) if rows else "Interactive namespace is empty.")
             return None
 
         if name == "%history":
