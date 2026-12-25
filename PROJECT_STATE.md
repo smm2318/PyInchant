@@ -265,3 +265,14 @@ Last updated: 2026-12-24
 - The handler now uses the supported `text_after_cursor` and `text_before_cursor` properties, preserving automatic bracket/quote pairing and skip-over behavior.
 - Added regression tests for inserting `()`, skipping an existing closing delimiter, and quote handling after an identifier.
 - CI verification is pending; do not treat this fix as green until GitHub Actions completes.
+
+
+## Browser Notebook Rich HTML Output — 2026-12-25
+
+- Added an `HTML` display object with `_repr_html_()` support in the notebook kernel.
+- `display(HTML(...))` and a final `HTML(...)` expression now produce both `text/html` and `text/plain` MIME representations.
+- The browser notebook renders HTML output in the cell output area, including common formatting and table elements.
+- Added a browser-side allowlist sanitizer: scripts, event handlers, arbitrary attributes, styles, embedded media, and unapproved elements are not copied into the rendered output.
+- Exposed `HTML` through the public `import pyinchant` API and the import-free notebook runtime namespace.
+- Added kernel and browser-page regression tests and documented the supported usage.
+- This is HTML rich output, not yet image display, plotting, or interactive widgets. CI must complete before this milestone is considered verified.
