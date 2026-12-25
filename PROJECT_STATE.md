@@ -276,3 +276,14 @@ Last updated: 2026-12-24
 - Exposed `HTML` through the public `import pyinchant` API and the import-free notebook runtime namespace.
 - Added kernel and browser-page regression tests and documented the supported usage.
 - This is HTML rich output, not yet image display, plotting, or interactive widgets. CI must complete before this milestone is considered verified.
+
+
+## Universal Development — Web Engine v1 — 2026-12-25
+
+- Started the Universal Development Engine after the Advanced Math and Performance foundations.
+- Added `pyinchant.runtime.web` with a threaded static-file development server built on the Python standard library.
+- Added `web.serve(directory, host, port, open_browser)` to the import-free `.pyi` runtime namespace and the ordinary `import pyinchant` API.
+- Added the `pyinchant web [directory]` CLI command with host, port, and no-browser options.
+- The server binds to `127.0.0.1` by default; exposing it on other interfaces requires an explicit host.
+- Added tests for serving files, invalid roots, and port validation, plus `docs/WEB_ENGINE.md`.
+- Scope is intentionally v1 static development serving. Dynamic routes, templates, APIs, production builds, and desktop/mobile packaging remain future work.
