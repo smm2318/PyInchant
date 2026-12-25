@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from pyinchant.runtime.notebook import Notebook
+from pyinchant.runtime.notebook import Notebook, NotebookCell
 
 
 _PAGE = r"""<!doctype html>
@@ -47,11 +47,11 @@ else{const editor=document.createElement("textarea");editor.className="markdown-
 async function refresh(){notebookState=await api("/api/state");render()}
 async function addCode(){try{const result=await api("/api/add-code",{});notebookState=result;render();const editors=cellsEl.querySelectorAll(".editor");editors[editors.length-1]?.focus()}catch(e){toast(e.message)}}
 async function addMarkdown(){const source=prompt("Markdown cell content:","# Notes");if(source===null)return;try{notebookState=await api("/api/add-markdown",{source});render()}catch(e){toast(e.message)}}
-async function runCell(index,editor){if(busy)return;busy=true;setStatus("Running cell…");const cell=notebookState.cells[index],source=editor?editor.value:cell.source;try{const data=await api("/api/execute",{source});cell.execution_count=data.cell.execution_count;cell.outputs=data.cell.outputs;cell.source=source;notebookState.execution_count=data.execution_count;render();setStatus(data.success?"Kernel ready":"Cell error")}catch(e){toast(e.message);setStatus("Kernel ready")}finally{busy=false}}
+async function runCell(index,editor){if(busy)return;busy=true;setStatus("Running cell…");const cell=notebookState.cells[index],source=editor?editor.value:cell.source;try{const data=await api("/api/execute",{source,index});cell.execution_count=data.cell.execution_count;cell.outputs=data.cell.outputs;cell.source=source;notebookState.execution_count=data.execution_count;render();setStatus(data.success?"Kernel ready":"Cell error")}catch(e){toast(e.message);setStatus("Kernel ready")}finally{busy=false}}
 document.getElementById("addCodeBtn").onclick=addCode;document.getElementById("addMarkdownBtn").onclick=addMarkdown;
-document.getElementById("saveBtn").onclick=async()=>{let path=notebookState.path;if(!path)path=prompt("Save notebook as:","notebook.ipynb");if(!path)return;try{const data=await api("/api/save",{path});notebookState.path=data.path;fileNameEl.textContent=data.path;toast("Notebook saved")}catch(e){toast(e.message)}};
+document.getElementById("saveBtn").onclick=async()=>{let path=notebookState.path;if(!path)path=prompt("Save notebook as:","notebook.ipynb");if(!path)return;try{const data=await api("/api/save",{path,cells:notebookState.cells});notebookState.path=data.path;fileNameEl.textContent=data.path;toast("Notebook saved")}catch(e){toast(e.message)}};
 document.getElementById("openBtn").onclick=async()=>{const path=prompt("Open notebook (.ipynb) path:");if(!path)return;try{notebookState=await api("/api/load",{path});render();toast("Notebook opened")}catch(e){toast(e.message)}};
-document.getElementById("runAllBtn").onclick=async()=>{if(busy)return;busy=true;setStatus("Running all cells…");try{const data=await api("/api/run-all",{});notebookState=data.state;render();setStatus("Kernel ready")}catch(e){toast(e.message);setStatus("Kernel ready")}finally{busy=false}};
+document.getElementById("runAllBtn").onclick=async()=>{if(busy)return;busy=true;setStatus("Running all cells…");try{const data=await api("/api/run-all",{cells:notebookState.cells});notebookState=data.state;render();setStatus("Kernel ready")}catch(e){toast(e.message);setStatus("Kernel ready")}finally{busy=false}};
 document.getElementById("resetBtn").onclick=async()=>{if(!confirm("Reset variables and execution history? Your cells will be kept."))return;try{notebookState=await api("/api/reset",{});render();toast("Kernel reset")}catch(e){toast(e.message)}};
 (async()=>{try{await refresh()}catch(e){toast(e.message);setStatus("Connection error")}})();
 </script></body></html>"""
@@ -143,8 +143,12 @@ def create_server(notebook: Notebook, host: str = "127.0.0.1", port: int = 8765)
                     source = payload.get("source")
                     if not isinstance(source, str):
                         raise ValueError("Cell source must be text.")
-                    result = current.execute_cell(source)
-                    self._json(200, {"success": result.success, "execution_count": result.execution_count, "cell": current.cells[-1].to_dict()})
+                    index = payload.get("index")
+                    if index is not None and (not isinstance(index, int) or isinstance(index, bool)):
+                        raise ValueError("Cell index must be an integer.")
+                    result = current.execute_cell(source, cell_index=index)
+                    cell = current.cells[index] if index is not None else current.cells[-1]
+                    self._json(200, {"success": result.success, "execution_count": result.execution_count, "cell": cell.to_dict()})
                 elif route == "/api/add-markdown":
                     source = payload.get("source")
                     if not isinstance(source, str):
@@ -152,6 +156,22 @@ def create_server(notebook: Notebook, host: str = "127.0.0.1", port: int = 8765)
                     current.add_markdown(source)
                     self._json(200, self._state())
                 elif route == "/api/save":
+                    cells = payload.get("cells")
+                    if cells is not None:
+                        if not isinstance(cells, list):
+                            raise ValueError("Notebook cells must be an array.")
+                        synced = []
+                        for item in cells:
+                            if not isinstance(item, dict) or item.get("cell_type") not in {"code", "markdown"}:
+                                raise ValueError("Invalid notebook cell.")
+                            source = item.get("source", "")
+                            if not isinstance(source, str):
+                                raise ValueError("Cell source must be text.")
+                            outputs = item.get("outputs", [])
+                            if not isinstance(outputs, list):
+                                outputs = []
+                            synced.append(NotebookCell(item["cell_type"], source, item.get("execution_count"), outputs))
+                        current.cells = synced
                     path = payload.get("path")
                     destination = Path(path) if isinstance(path, str) and path.strip() else None
                     saved = current.save(destination)
@@ -166,6 +186,19 @@ def create_server(notebook: Notebook, host: str = "127.0.0.1", port: int = 8765)
                     current.reset()
                     self._json(200, self._state())
                 elif route == "/api/run-all":
+                    cells = payload.get("cells")
+                    if cells is not None:
+                        if not isinstance(cells, list):
+                            raise ValueError("Notebook cells must be an array.")
+                        synced = []
+                        for item in cells:
+                            if not isinstance(item, dict) or item.get("cell_type") not in {"code", "markdown"}:
+                                raise ValueError("Invalid notebook cell.")
+                            source = item.get("source", "")
+                            if not isinstance(source, str):
+                                raise ValueError("Cell source must be text.")
+                            synced.append(NotebookCell(item["cell_type"], source))
+                        current.cells = synced
                     results = current.run_all()
                     self._json(200, {"success": all(item.success for item in results), "results": [{"success": item.success, "execution_count": item.execution_count} for item in results], "state": self._state()})
                 else:
