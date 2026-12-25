@@ -39,6 +39,7 @@ pyinchant notebook --no-browser
 - Keep variables and functions alive between cell executions.
 - Save and open `.ipynb` files; Save writes to `notebook.ipynb` by default, Save As chooses a path, and Ctrl+S saves quickly.
 - Python syntax highlighting, built-in suggestions (for example `pri` → `print`), function snippets, automatic bracket/quote pairing, indentation with Tab, and indentation continuation after `:`.
+- IPython-style magic commands: `%time` times a Python expression or statement, `%%time` times a whole cell, and `%timeit` benchmarks a statement (10 loops, 3 repeats). Use `%who` to list variables, `%whos` to inspect variable types/values, and `%history` to show executed input history. These are local kernel features; shell-execution magics are intentionally not included.
 - Reset the kernel while keeping the notebook cells.
 
 The browser page communicates with the local Python kernel. Code is executed by
@@ -48,5 +49,5 @@ to loopback only and requires a per-session request token.
 ## Current scope
 
 This is the first browser UI release. Rich HTML/image display, plotting,
-interactive widgets, cell reordering/deletion, shell magics, remote kernels,
+interactive widgets, cell reordering/deletion, shell-execution magics, remote kernels,
 and a full JupyterLab extension ecosystem are not implemented yet.
