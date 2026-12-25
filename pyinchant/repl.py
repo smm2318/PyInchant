@@ -5,7 +5,6 @@ from __future__ import annotations
 import builtins
 import codeop
 import keyword
-import sys
 from typing import Iterable
 
 from prompt_toolkit import PromptSession
@@ -77,9 +76,19 @@ def _key_bindings() -> KeyBindings:
         if not source.strip():
             buffer.validate_and_handle()
             return
-        if source.lstrip().startswith("%"):
+
+        stripped = source.lstrip()
+        if stripped.startswith("%%"):
+            body = stripped.partition("\n")[2]
+            if body.strip() and source.endswith("\n"):
+                buffer.validate_and_handle()
+            else:
+                buffer.insert_text("\n")
+            return
+        if stripped.startswith("%"):
             buffer.validate_and_handle()
             return
+
         try:
             complete = codeop.compile_command(source + "\n", symbol="exec")
         except (SyntaxError, OverflowError, ValueError):
