@@ -1,33 +1,50 @@
 # PyInchant Notebook
 
-PyInchant provides a stateful, IPython-style terminal notebook kernel. Code cells
-share one namespace, so variables and functions remain available in later cells.
-Notebook files use the JSON-based Jupyter Notebook `.ipynb` document structure.
+PyInchant includes a local browser-based notebook interface powered by its
+stateful Python kernel. It is inspired by IPython/Jupyter and stores documents
+in the standard JSON-based \`.ipynb\` format.
 
-## Start
+## Launch the browser interface
 
-```powershell
+From a terminal:
+
+\`\`\`powershell
 pyinchant notebook
+\`\`\`
+
+PyInchant starts a local-only web server and opens the notebook in your default
+browser at \`http://127.0.0.1:8765/\`. Keep the terminal window open while using
+the notebook. Press \`Ctrl+C\` in that terminal to stop it.
+
+Open an existing notebook:
+
+\`\`\`powershell
 pyinchant notebook analysis.ipynb
-```
+\`\`\`
 
-Enter Python code and press Enter. Multi-line blocks are supported. The final
-expression is displayed automatically.
+Choose a different port or keep the browser from opening automatically:
 
-Commands:
+\`\`\`powershell
+pyinchant notebook --port 9000
+pyinchant notebook --no-browser
+\`\`\`
 
-- `:help` — show commands.
-- `:markdown TEXT` — add a Markdown cell.
-- `:cells` — list cells.
-- `:run-all` — execute code cells from top to bottom.
-- `:save [FILE.ipynb]` — save the current notebook.
-- `:load FILE.ipynb` — open another notebook.
-- `:reset` — reset variables and execution history, keeping cells.
-- `:exit` — leave the notebook (an opened file is saved automatically).
+## Browser features
 
-The kernel provides `In` input history, `Out` result history, and
-`display(value)`. Output, errors, and final expression values are stored per
-cell. A failed cell does not terminate the kernel.
+- Add Python code cells and Markdown cells.
+- Run a cell with its Run button or \`Shift+Enter\`.
+- Run every code cell in order.
+- See \`print()\` output, final expression values, and tracebacks below cells.
+- Keep variables and functions alive between cell executions.
+- Save and open \`.ipynb\` files.
+- Reset the kernel while keeping the notebook cells.
 
-This first version is terminal-first. Browser UI, rich HTML/image rendering,
-widgets, plotting integration, shell magics, and remote kernels are future work.
+The browser page communicates with the local Python kernel. Code is executed by
+the Python process on your computer, not by a remote service. The server binds
+to loopback only and requires a per-session request token.
+
+## Current scope
+
+This is the first browser UI release. Rich HTML/image display, plotting,
+interactive widgets, cell reordering/deletion, shell magics, remote kernels,
+and a full JupyterLab extension ecosystem are not implemented yet.
