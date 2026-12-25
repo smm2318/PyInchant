@@ -22,6 +22,7 @@ __version__ = "0.1.0.dev0"
 from pyinchant.runtime import mathx as mathx
 from pyinchant.runtime import pjson as pjson
 from pyinchant.runtime import performance as performance
+from pyinchant.runtime import web as web
 from pyinchant.runtime.performance import *  # noqa: F403
 from pyinchant.runtime.performance import __all__ as _performance_exports
 from pyinchant.runtime.native import (
@@ -49,6 +50,6 @@ __all__ = sorted(
         "dot_product", "execute_source", "json", "math", "mathx", "matrix_add",
         "matrix_determinant", "matrix_multiply", "matrix_transpose", "native",
         "native_available", "native_backend", "pjson", "performance", "sum_ints",
-        "sum_reals", "dot_product_reals", "vector_mean", "vector_variance",
+        "sum_reals", "dot_product_reals", "vector_mean", "vector_variance", "web",
     }
 )
