@@ -53,3 +53,20 @@ def test_new_creates_starter_project(tmp_path: Path, monkeypatch) -> None:
     assert main(["new", "sample"]) == 0
     assert (tmp_path / "sample" / "main.pyi").is_file()
     assert (tmp_path / "sample" / "README.md").is_file()
+
+
+
+def test_web_command_passes_options_to_server(monkeypatch, tmp_path) -> None:
+    calls = []
+    monkeypatch.setattr(
+        "pyinchant.runtime.web.serve",
+        lambda **kwargs: calls.append(kwargs),
+    )
+
+    assert main(["web", str(tmp_path), "--host", "127.0.0.1", "--port", "8123", "--no-browser"]) == 0
+    assert calls == [{
+        "directory": tmp_path,
+        "host": "127.0.0.1",
+        "port": 8123,
+        "open_browser": False,
+    }]
