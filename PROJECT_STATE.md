@@ -245,3 +245,15 @@ Last updated: 2026-12-24
 - Unknown magic commands return a normal notebook error instead of crashing the kernel.
 - Added tests for variable inspection, history, timing output, cell timing, and unknown magic handling.
 - Shell-execution magics are intentionally excluded; this increment does not add a route for running arbitrary operating-system commands.
+
+
+## Interactive Terminal Shell — 2026-12-25
+
+- Running `pyinchant` with no subcommand now launches the PyInchant Interactive Shell (REPL); existing subcommands remain available.
+- Added a Prompt Toolkit terminal editor with Python syntax highlighting through Pygments, purple prompt styling, live completion for Python keywords, built-ins, PyInchant runtime names, shell commands, and notebook magics.
+- Added automatic closing pairs for brackets and quotes, multiline input, Enter-to-execute for complete statements, and continuation for incomplete compound statements.
+- Reused the existing stateful Notebook kernel so variables, final-expression display, errors, history, and supported IPython-style magic commands are consistent with the browser notebook.
+- Added shell commands `:help`, `:history`, `:reset`, `:clear`, `:exit`, and `:quit`.
+- Added Prompt Toolkit and Pygments as package dependencies, focused REPL tests, and an interactive-shell guide.
+- Browser notebook remains available as a separate `pyinchant notebook` command.
+- GitHub Actions must complete successfully before this milestone is considered CI-verified.
