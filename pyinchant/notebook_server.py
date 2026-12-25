@@ -33,7 +33,7 @@ _PAGE = r"""<!doctype html>
 <div class="toolbar"><button class="btn" id="addCodeBtn">＋ Code cell</button><button class="btn" id="addMarkdownBtn">＋ Markdown</button><span class="spacer"></span><span class="hint">Shift + Enter to run a cell</span><button class="btn ghost danger" id="resetBtn">↺ Reset kernel</button></div>
 <section class="cells" id="cells"></section><div class="footer">PyInchant Notebook · Local kernel · Python execution stays on this computer</div></main><div class="toast" id="toast"></div>
 <script>
-const TOKEN = "__TOKEN__";
+const TOKEN = __TOKEN__;
 const cellsEl=document.getElementById("cells"),fileNameEl=document.getElementById("fileName"),statusText=document.getElementById("statusText"),toastEl=document.getElementById("toast");
 let notebookState={cells:[],execution_count:0,path:null},busy=false;
 function toast(message){toastEl.textContent=message;toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),2400)}
