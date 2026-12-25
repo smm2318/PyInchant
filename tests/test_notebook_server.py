@@ -35,6 +35,8 @@ def test_browser_notebook_page_and_state_api() -> None:
         assert status == 200
         assert "PyInchant Notebook" in page
         assert "Run all" in page
+        assert 'const TOKEN = "' in page
+        assert 'const TOKEN = ""' not in page
         status, state = _request(base + "/api/state")
         assert status == 200
         assert json.loads(state)["cells"] == []
