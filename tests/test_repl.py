@@ -1,6 +1,7 @@
+from prompt_toolkit.buffer import Buffer
 from prompt_toolkit.document import Document
 
-from pyinchant.repl import PyInchantCompleter
+from pyinchant.repl import PyInchantCompleter, _insert_pair
 from pyinchant.runtime.notebook import Notebook
 
 
@@ -41,12 +42,6 @@ def test_repl_uses_notebook_kernel_for_state_and_magics() -> None:
     assert "42" in second.text
     assert magic.success
     assert "answer" in magic.text
-
-
-from prompt_toolkit.buffer import Buffer
-from prompt_toolkit.document import Document
-
-from pyinchant.repl import _insert_pair
 
 
 def test_repl_auto_pairs_parentheses_and_keeps_cursor_inside() -> None:
