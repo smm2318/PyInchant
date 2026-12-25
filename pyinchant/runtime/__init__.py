@@ -1,7 +1,7 @@
 """PyInchant runtime interface.
 
-This package is an implementation interface. Executed .pyi programs receive
-runtime built-ins automatically and do not need to import this package.
+Executed .pyi programs receive runtime built-ins automatically and do not need
+to import this package.
 """
 
 from pyinchant.runtime import pjson, mathx
@@ -18,8 +18,12 @@ from pyinchant.runtime.native import (
     vector_variance,
 )
 from pyinchant.runtime.namespace import build_namespace, execute_source
+from pyinchant.runtime.notebook import CellResult, Notebook, NotebookCell
 
 __all__ = [
+    "CellResult",
+    "Notebook",
+    "NotebookCell",
     "build_namespace",
     "dot_product",
     "execute_source",
