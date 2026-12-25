@@ -209,3 +209,13 @@ Last updated: 2026-12-24
 - Added \`--port\` and \`--no-browser\` CLI options.
 - Added API/UI tests covering page serving, state retrieval, session-token enforcement, and execution of an existing cell.
 - Current UI limitations: no rich HTML/image output, plotting, widgets, cell reordering/deletion, shell magics, remote kernels, or full JupyterLab extension compatibility.
+
+
+## Browser Notebook Editor Upgrade — 2026-12-25
+
+- Added a lightweight in-browser Python syntax-highlighting layer without external CDN dependencies.
+- Added completion suggestions for common built-ins and Python constructs; typing a prefix such as `pri` offers `print`, and Tab/Enter accepts a selected suggestion.
+- Added automatic closing pairs for brackets and quotes, four-space Tab indentation, and indentation continuation after a colon.
+- Added direct Save to `notebook.ipynb` for untitled notebooks, Save As, and Ctrl+S.
+- Added browser-page regression assertions for the editor and save controls.
+- Browser editor remains a lightweight starter editor, not a full language server or IDE; completions are curated rather than context-aware.
