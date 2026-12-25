@@ -23,7 +23,7 @@ _PAGE = r"""<!doctype html>
 .brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:16px;white-space:nowrap}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#8c68ed,#613bc2);display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;box-shadow:0 4px 12px #7651d633}.brand small{display:block;color:#9a96a8;font-size:10px;font-weight:650;letter-spacing:1.6px;line-height:1.1;margin-top:1px}
 .file-name{color:#626173;border-left:1px solid var(--line);padding-left:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}.actions{margin-left:auto;display:flex;align-items:center;gap:8px}.btn{border:1px solid var(--line);background:#fff;color:#464454;border-radius:9px;padding:8px 12px;font-weight:650;display:inline-flex;align-items:center;gap:7px;transition:.15s}.btn:hover{border-color:#c9b9f4;background:#faf8ff}.btn.primary{background:var(--purple);border-color:var(--purple);color:white}.btn.primary:hover{background:var(--purple2)}.btn.ghost{border-color:transparent;background:transparent}.btn.danger{color:var(--red)}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-right:8px}.dot{width:7px;height:7px;border-radius:50%;background:#20a36f}
 .layout{max-width:1120px;margin:0 auto;padding:36px 30px 90px}.intro{margin:2px 0 25px}.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--purple);font-weight:800;text-transform:uppercase}.intro h1{font-size:27px;letter-spacing:-.7px;margin:5px 0 3px}.intro p{margin:0;color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;align-items:center;margin:0 0 17px}.toolbar .spacer{flex:1}.hint{font-size:12px;color:#9693a2}
-.cells{display:flex;flex-direction:column;gap:14px}.cell{background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 7px #27203b08}.cell:focus-within{border-color:#c9b9f4;box-shadow:0 0 0 3px #7651d610}.cell-head{height:43px;display:flex;align-items:center;padding:0 13px;border-bottom:1px solid #f0eff4;gap:10px}.count{font:600 11px ui-monospace,Consolas,monospace;color:#9995a7;min-width:49px}.cell-kind{font-size:11px;color:#8b8798;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.cell-head .spacer{flex:1}.editor-wrap{padding:12px 14px 13px}.editor{width:100%;min-height:70px;resize:vertical;border:0;outline:0;background:transparent;color:#242331;font:13px/1.7 "Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}.editor-shell{position:relative;min-height:82px;overflow:hidden}.editor-shell .highlight,.editor-shell .editor{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;font:13px/1.7 "Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}.editor-shell .highlight{pointer-events:none;color:#242331;overflow:hidden}.editor-shell .editor{resize:none;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#282433;z-index:2;selection-background-color:#b9a5f466}.editor-shell .editor::selection{background:#b9a5f466}.tok-keyword{color:#8a45c7;font-weight:650}.tok-builtin{color:#2563b8}.tok-string{color:#16835d}.tok-comment{color:#92909d;font-style:italic}.tok-number{color:#c06b25}.tok-function{color:#7651d6}.autocomplete{position:absolute;z-index:8;min-width:190px;max-width:290px;max-height:220px;overflow:auto;background:#fff;border:1px solid #ded8ed;border-radius:9px;box-shadow:0 10px 28px #28203b20;padding:5px}.suggestion{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:transparent;text-align:left;padding:7px 9px;border-radius:6px;color:#33313e;font:12px ui-monospace,monospace}.suggestion.active,.suggestion:hover{background:#f1edfc}.suggestion small{color:#9893a4;font:10px system-ui}.editor-help{margin-top:5px;color:#aaa6b4;font-size:10px}.editor::placeholder{color:#b4b1bf}.run-row{display:flex;justify-content:flex-end;margin-top:7px}.run-cell{border:0;background:var(--soft);color:var(--purple2);border-radius:7px;padding:6px 11px;font-size:12px;font-weight:750}.run-cell:hover{background:#e8dfff}.run-cell:disabled{opacity:.55;cursor:wait}.output{border-top:1px solid #eeeef3;background:#fcfcfe;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 "Cascadia Code",Consolas,monospace;color:#353342}.output.error{color:#b83249;background:#fffafb}.output:empty{display:none}.markdown-source{width:100%;min-height:65px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.6 ui-monospace,monospace}.markdown-preview{padding:4px 3px 12px;color:#343141;white-space:pre-wrap}
+.cells{display:flex;flex-direction:column;gap:14px}.cell{background:var(--paper);border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 7px #27203b08}.cell:focus-within{border-color:#c9b9f4;box-shadow:0 0 0 3px #7651d610}.cell-head{height:43px;display:flex;align-items:center;padding:0 13px;border-bottom:1px solid #f0eff4;gap:10px}.count{font:600 11px ui-monospace,Consolas,monospace;color:#9995a7;min-width:49px}.cell-kind{font-size:11px;color:#8b8798;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.cell-head .spacer{flex:1}.editor-wrap{padding:12px 14px 13px}.editor{width:100%;min-height:70px;resize:vertical;border:0;outline:0;background:transparent;color:#242331;font:13px/1.7 "Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}.editor-shell{position:relative;min-height:82px;overflow:hidden}.editor-shell .highlight,.editor-shell .editor{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;font:13px/1.7 "Cascadia Code",Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}.editor-shell .highlight{pointer-events:none;color:#242331;overflow:hidden}.editor-shell .editor{resize:none;outline:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#282433;z-index:2;selection-background-color:#b9a5f466}.editor-shell .editor::selection{background:#b9a5f466}.tok-keyword{color:#8a45c7;font-weight:650}.tok-builtin{color:#2563b8}.tok-string{color:#16835d}.tok-comment{color:#92909d;font-style:italic}.tok-number{color:#c06b25}.tok-function{color:#7651d6}.autocomplete{position:absolute;z-index:8;min-width:190px;max-width:290px;max-height:220px;overflow:auto;background:#fff;border:1px solid #ded8ed;border-radius:9px;box-shadow:0 10px 28px #28203b20;padding:5px}.suggestion{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border:0;background:transparent;text-align:left;padding:7px 9px;border-radius:6px;color:#33313e;font:12px ui-monospace,monospace}.suggestion.active,.suggestion:hover{background:#f1edfc}.suggestion small{color:#9893a4;font:10px system-ui}.editor-help{margin-top:5px;color:#aaa6b4;font-size:10px}.editor::placeholder{color:#b4b1bf}.run-row{display:flex;justify-content:flex-end;margin-top:7px}.run-cell{border:0;background:var(--soft);color:var(--purple2);border-radius:7px;padding:6px 11px;font-size:12px;font-weight:750}.run-cell:hover{background:#e8dfff}.run-cell:disabled{opacity:.55;cursor:wait}.output{border-top:1px solid #eeeef3;background:#fcfcfe;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 "Cascadia Code",Consolas,monospace;color:#353342}.output.error{color:#b83249;background:#fffafb}.output:empty{display:none}.markdown-source{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.6 ui-monospace,monospace}.markdown-preview{padding:8px 4px 14px;color:#343141;overflow-wrap:anywhere}.markdown-preview h1,.markdown-preview h2,.markdown-preview h3{line-height:1.25;margin:18px 0 9px}.markdown-preview h1{font-size:26px}.markdown-preview h2{font-size:21px}.markdown-preview h3{font-size:17px}.markdown-preview p{margin:9px 0}.markdown-preview ul,.markdown-preview ol{padding-left:25px;margin:8px 0}.markdown-preview blockquote{margin:12px 0;padding:5px 13px;border-left:3px solid #b7a3ed;color:#777}.markdown-preview pre{padding:12px;background:#f4f2f8;border-radius:8px;overflow:auto}.markdown-preview code{font:12px ui-monospace,monospace;background:#f0edf5;padding:2px 4px;border-radius:4px}.markdown-preview pre code{padding:0;background:transparent}.markdown-preview a{color:var(--purple2);text-decoration:underline}.markdown-preview hr{border:0;border-top:1px solid var(--line);margin:16px 0}.markdown-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}.markdown-action{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;color:#554b70;font-size:12px;font-weight:650}.markdown-action.primary{background:var(--purple);border-color:var(--purple);color:white}
 .empty{border:1px dashed #d9d4e5;background:#fff;border-radius:14px;padding:42px 20px;text-align:center}.empty-mark{margin:0 auto 13px;width:48px;height:48px;border-radius:15px;background:var(--soft);color:var(--purple);display:grid;place-items:center;font-size:24px}.empty h2{margin:0 0 6px;font-size:17px}.empty p{color:var(--muted);margin:0 auto 17px;max-width:430px;font-size:13px}.footer{margin-top:22px;text-align:center;color:#a09dac;font-size:11px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#24222e;color:white;border-radius:10px;padding:10px 15px;box-shadow:0 8px 30px #0002;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:720px){.topbar{padding:0 13px;gap:10px}.file-name{display:none}.brand small{display:none}.actions{gap:4px}.btn{padding:8px 9px}.status{display:none}.layout{padding:25px 13px 65px}.intro h1{font-size:23px}.hint{display:none}}
 </style></head>
@@ -40,6 +40,48 @@ function toast(message){toastEl.textContent=message;toastEl.classList.add("show"
 function setStatus(message){statusText.textContent=message}
 async function api(path,body){const options={method:body===undefined?"GET":"POST",headers:{"X-Pyinchant-Token":TOKEN}};if(body!==undefined){options.headers["Content-Type"]="application/json";options.body=JSON.stringify(body)}const response=await fetch(path,options);const data=await response.json();if(!response.ok)throw new Error(data.error||"Request failed");return data}
 function makeOutput(output){if(output.output_type==="stream")return{text:output.text||"",error:output.name==="stderr"};if(output.output_type==="error")return{text:(output.traceback||[]).join(""),error:true};if(output.output_type==="execute_result"||output.output_type==="display_data")return{text:(output.data||{})["text/plain"]||"",error:false};return{text:"",error:false}}
+
+function renderInlineMarkdown(value){
+ let text=escapeHtml(value);
+ text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ text=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+ text=text.replace(/__(.+?)__/g,"<strong>$1</strong>");
+ text=text.replace(/\*(.+?)\*/g,"<em>$1</em>");
+ text=text.replace(/_(.+?)_/g,"<em>$1</em>");
+ text=text.replace(/`([^`]+)`/g,"<code>$1</code>");
+ text=text.replace(/~~(.+?)~~/g,"<del>$1</del>");
+ return text;
+}
+function renderMarkdown(source){
+ const lines=source.replace(/\r\n?/g,"\n").split("\n");
+ const html=[];let paragraph=[],listType=null,inCode=false,codeLines=[];
+ const flushParagraph=()=>{if(paragraph.length){html.push("<p>"+paragraph.map(renderInlineMarkdown).join("<br>")+"</p>");paragraph=[]}};
+ const closeList=()=>{if(listType){html.push("</"+listType+">");listType=null}};
+ for(const line of lines){
+  if(inCode){
+   if(/^\s*```/.test(line)){html.push("<pre><code>"+escapeHtml(codeLines.join("\n"))+"</code></pre>");codeLines=[];inCode=false}
+   else codeLines.push(line);
+   continue;
+  }
+  if(/^\s*```/.test(line)){flushParagraph();closeList();inCode=true;continue}
+  if(!line.trim()){flushParagraph();closeList();continue}
+  const heading=line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+  if(heading){flushParagraph();closeList();const level=heading[1].length;html.push("<h"+level+">"+renderInlineMarkdown(heading[2])+"</h"+level+">");continue}
+  if(/^\s{0,3}(---+|___+|\*\*\*+)\s*$/.test(line)){flushParagraph();closeList();html.push("<hr>");continue}
+  const quote=line.match(/^\s{0,3}>\s?(.*)$/);
+  if(quote){flushParagraph();closeList();html.push("<blockquote>"+renderInlineMarkdown(quote[1])+"</blockquote>");continue}
+  const unordered=line.match(/^\s*[-*+]\s+(.+)$/),ordered=line.match(/^\s*\d+[.)]\s+(.+)$/);
+  if(unordered||ordered){
+   flushParagraph();const wanted=unordered?"ul":"ol";
+   if(listType!==wanted){closeList();html.push("<"+wanted+">");listType=wanted}
+   html.push("<li>"+renderInlineMarkdown((unordered||ordered)[1])+"</li>");continue;
+  }
+  closeList();paragraph.push(line);
+ }
+ flushParagraph();closeList();
+ if(inCode)html.push("<pre><code>"+escapeHtml(codeLines.join("\n"))+"</code></pre>");
+ return html.join("\n");
+}
 function escapeHtml(value){return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 const PY_KEYWORDS=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
 const PY_BUILTINS=new Set("abs all any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip".split(" "));
@@ -150,9 +192,24 @@ function render(){
    syncEditor();
    (cell.outputs||[]).forEach(output=>{const parsed=makeOutput(output);if(!parsed.text)return;const out=document.createElement("pre");out.className="output"+(parsed.error?" error":"");out.textContent=parsed.text;card.appendChild(out)});
   }else{
-   const editor=document.createElement("textarea");editor.className="markdown-source";editor.value=cell.source||"";editor.placeholder="Write Markdown...";
-   const preview=document.createElement("div");preview.className="markdown-preview";preview.textContent=cell.source||"";
-   editor.addEventListener("input",()=>{cell.source=editor.value;preview.textContent=editor.value});body.append(editor,preview);card.append(head,body);
+   const preview=document.createElement("div");preview.className="markdown-preview";
+   const actions=document.createElement("div");actions.className="markdown-actions";
+   if(cell._editing){
+    const editor=document.createElement("textarea");editor.className="markdown-source";editor.value=cell.source||"";editor.placeholder="# Write Markdown...";
+    const renderButton=document.createElement("button");renderButton.className="markdown-action primary";renderButton.textContent="✓ Render";
+    renderButton.onclick=()=>{cell.source=editor.value;cell._editing=false;render()};
+    const cancelButton=document.createElement("button");cancelButton.className="markdown-action";cancelButton.textContent="Cancel";
+    cancelButton.onclick=()=>{cell._editing=false;render()};
+    actions.append(cancelButton,renderButton);body.append(editor,actions);card.append(head,body);
+    editor.focus();
+   }else{
+    preview.innerHTML=renderMarkdown(cell.source||"");
+    preview.title="Click to edit Markdown";
+    preview.addEventListener("dblclick",()=>{cell._editing=true;render()});
+    const editButton=document.createElement("button");editButton.className="markdown-action";editButton.textContent="✎ Edit";
+    editButton.onclick=()=>{cell._editing=true;render()};
+    actions.append(editButton);body.append(preview,actions);card.append(head,body);
+   }
   }
   cellsEl.appendChild(card);
  });
