@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from pyinchant import __version__
+from pyinchant.repl import run_repl
 from pyinchant.runtime import execute_source
 from pyinchant.runtime.notebook import Notebook
 
@@ -97,6 +98,8 @@ def _new_project(name: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if args.command is None:
+        return run_repl()
     if args.command == "doctor":
         return _doctor()
     if args.command == "run":
