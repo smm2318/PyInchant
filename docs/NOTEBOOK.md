@@ -2,41 +2,41 @@
 
 PyInchant includes a local browser-based notebook interface powered by its
 stateful Python kernel. It is inspired by IPython/Jupyter and stores documents
-in the standard JSON-based \`.ipynb\` format.
+in the standard JSON-based `.ipynb` format.
 
 ## Launch the browser interface
 
 From a terminal:
 
-\`\`\`powershell
+```powershell
 pyinchant notebook
-\`\`\`
+```
 
 PyInchant starts a local-only web server and opens the notebook in your default
-browser at \`http://127.0.0.1:8765/\`. Keep the terminal window open while using
-the notebook. Press \`Ctrl+C\` in that terminal to stop it.
+browser at `http://127.0.0.1:8765/`. Keep the terminal window open while using
+the notebook. Press `Ctrl+C` in that terminal to stop it.
 
 Open an existing notebook:
 
-\`\`\`powershell
+```powershell
 pyinchant notebook analysis.ipynb
-\`\`\`
+```
 
 Choose a different port or keep the browser from opening automatically:
 
-\`\`\`powershell
+```powershell
 pyinchant notebook --port 9000
 pyinchant notebook --no-browser
-\`\`\`
+```
 
 ## Browser features
 
 - Add Python code cells and Markdown cells.
-- Run a cell with its Run button or \`Shift+Enter\`.
+- Run a cell with its Run button or `Shift+Enter`.
 - Run every code cell in order.
-- See \`print()\` output, final expression values, and tracebacks below cells.
+- See `print()` output, final expression values, and tracebacks below cells.
 - Keep variables and functions alive between cell executions.
-- Save and open \`.ipynb\` files.
+- Save and open `.ipynb` files.
 - Reset the kernel while keeping the notebook cells.
 
 The browser page communicates with the local Python kernel. Code is executed by
