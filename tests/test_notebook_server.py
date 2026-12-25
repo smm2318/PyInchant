@@ -37,6 +37,9 @@ def test_browser_notebook_page_and_state_api() -> None:
         assert "Run all" in page
         assert "highlightPython" in page
         assert "acceptSuggestion" in page
+        assert "function renderMarkdown" in page
+        assert "cell._editing" in page
+        assert "✓ Render" in page
         assert 'id="saveAsBtn"' in page
         assert 'event.key==="Tab"' in page
         assert 'event.key==="Enter"' in page
@@ -89,6 +92,42 @@ def test_browser_execute_updates_existing_cell_without_duplicating() -> None:
         assert data["success"] is True
         assert len(notebook.cells) == 1
         assert notebook.cells[0].outputs[0]["data"]["text/plain"] == "42"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+
+
+
+def test_markdown_cells_render_in_place_and_are_never_executed() -> None:
+    notebook = Notebook()
+    markdown = notebook.add_markdown("# Heading\\n\\n**Bold text**")
+    server = create_server(notebook, port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = "http://127.0.0.1:" + str(server.server_address[1])
+    try:
+        status, page = _request(base + "/")
+        assert status == 200
+        assert "function renderMarkdown" in page
+        assert "markdown-preview" in page
+        status, result = _request(
+            base + "/api/execute", "POST",
+            token=server.notebook_token,
+            payload={"index": 0, "source": "print('must not run')"},
+        )
+        assert status == 400
+        assert "Only code cells can be executed" in json.loads(result)["error"]
+        assert markdown.outputs == []
+        status, result = _request(
+            base + "/api/run-all", "POST",
+            token=server.notebook_token,
+            payload={"cells": [markdown.to_dict()]},
+        )
+        assert status == 200
+        data = json.loads(result)
+        assert data["results"] == []
+        assert data["state"]["cells"][0]["cell_type"] == "markdown"
     finally:
         server.shutdown()
         server.server_close()
