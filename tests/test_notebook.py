@@ -75,7 +75,7 @@ def test_ipython_style_line_magics() -> None:
 
 def test_ipython_style_cell_magic_and_unknown_magic() -> None:
     notebook = Notebook()
-    timed = notebook.execute_cell("%%time\\ncell_value = 11\\ncell_value * 2")
+    timed = notebook.execute_cell("%%time\ncell_value = 11\ncell_value * 2")
     assert timed.success and timed.result == 22
     assert "Wall time:" in timed.text
 
